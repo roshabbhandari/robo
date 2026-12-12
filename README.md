@@ -87,9 +87,12 @@ sensor readings or camera frames.
 - INMP441/MAX98357A, servo, HC-SR04, DHT11, two IR sensors, OLED/TFT/touch,
   ESP32-CAM, motor driver, and four motors are inventory/user-plan entries;
   none were physically verified in this workspace.
-- Earlier project notes mention L298N, generic 3–5 V motors, and an AI-Thinker
-  camera. These are not treated as verified hardware. Do not select wiring or
-  power ratings based on those notes.
+- The project owner has identified the motor driver as an L298N. The exact
+  module revision, motor voltage, combined stall current, wiring, and power
+  design are still unverified. Do not assign motor GPIOs or enable the driver
+  until those electrical details are checked.
+- Earlier notes mention generic 3–5 V motors and an AI-Thinker camera; the
+  physical motor and camera module markings remain unverified.
 - Firmware pin assignments are in `firmware/s3/include/config.h`; backend
   `/api/hardware/status` and the dashboard read that source. Shared I2S clocks
   on GPIO1/2 are intentional; motor control pins remain `-1`.
