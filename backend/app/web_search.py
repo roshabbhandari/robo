@@ -6,6 +6,11 @@ import time
 from typing import Any
 
 _ALLOWED_CATEGORIES = {"web", "news", "images", "videos"}
+_SUPPORTED_REGIONS = {
+    "wt-wt", "us-en", "uk-en", "in-en", "au-en", "ca-en",
+    "nz-en", "sg-en", "ph-en", "my-en", "za-en", "ie-en",
+    "id-en", "my-ms", "id-id", "th-th", "jp-jp", "kr-kr",
+}
 _cache: dict[tuple[str, str, str, int], tuple[float, list[dict[str, Any]]]] = {}
 _cache_lock = asyncio.Lock()
 _CACHE_TTL_SECONDS = 60
@@ -30,7 +35,7 @@ def _run_search(query: str, category: str, region: str, limit: int) -> list[dict
         elif category == "images":
             raw = search.images(query, region=region, safesearch="on", max_results=limit)
         elif category == "videos":
-            raw = search.videos(query, region=region, safesearch="moderate", max_results=limit)
+            raw = search.videos(query, region=region, safesearch="on", max_results=limit)
         else:
             raw = search.text(query, region=region, safesearch="moderate", max_results=limit)
     except Exception as exc:
@@ -89,7 +94,7 @@ async def search_web(
         raise ValueError("Search query must contain 1 to 180 characters.")
     if not isinstance(category, str) or category not in _ALLOWED_CATEGORIES:
         raise ValueError("Search category must be web, news, images, or videos.")
-    if not isinstance(region, str) or not re.fullmatch(r"(?:[a-z]{2}-[a-z]{2}|wt-wt)", region):
+    if not isinstance(region, str) or region not in _SUPPORTED_REGIONS:
         raise ValueError("Search region must use a format such as us-en.")
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 10:
         raise ValueError("Search result limit must be between 1 and 10.")
