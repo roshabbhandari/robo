@@ -210,7 +210,7 @@ Known blocker: setup mode previously produced repeated boot/setup markers and di
 
 | Service | Default endpoint | State |
 |---|---|---|
-| AgentRouter | `https://agent-router.net/aggregate/openai/v1` | Credentials required; prior requests returned HTTP 401 |
+| AgentRouter | `https://co.agentrouter.org/v1` | Credentials required; prior requests returned HTTP 401 |
 | Weather forecast | `https://api.open-meteo.com/v1/forecast` | Configured |
 | Weather geocoding | `https://geocoding-api.open-meteo.com/v1/search` | Configured |
 | SoundCloud music search | `https://api-v2.soundcloud.com` | Optional provider |
