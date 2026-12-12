@@ -289,7 +289,7 @@ static void setMotorPinsUnsafe(bool in1, bool in2, bool in3, bool in4, int speed
 
 static void executeAction(const char* action, int speed, const char* value) {
   if (strcmp(action, "DISPLAY_EXPRESSION") == 0) {
-    if (!robotFace.isReady() || setupPortal.isSetupMode()) return;
+    if (!robotFace.isReady() || setupPortal.isSetupMode() || emergencyStopped) return;
     if (strcmp(value, "IDLE") == 0) robotFace.setExpression(EXPR_IDLE);
     else if (strcmp(value, "LISTENING") == 0) robotFace.setExpression(EXPR_LISTENING);
     else if (strcmp(value, "THINKING") == 0) robotFace.setExpression(EXPR_THINKING);
