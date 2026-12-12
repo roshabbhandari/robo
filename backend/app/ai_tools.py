@@ -64,7 +64,7 @@ TOOL_DEFINITIONS = [
                 "type": "object",
                 "properties": {
                     "query": {"type": "string", "description": "Search phrase, 1 to 180 characters."},
-                    "category": {"type": "string", "enum": ["web", "news"], "description": "Use news for current events; otherwise web."},
+                    "category": {"type": "string", "enum": ["web", "news", "images", "videos"], "description": "Use news for current events, images for pictures, videos for video results, otherwise web."},
                 },
                 "required": ["query"],
                 "additionalProperties": False,
