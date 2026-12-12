@@ -302,7 +302,7 @@ static void executeAction(const char* action, int speed, const char* value) {
     else if (strcmp(value, "MUSIC") == 0) robotFace.setExpression(EXPR_MUSIC);
     else if (strcmp(value, "SEARCHING") == 0) robotFace.setExpression(EXPR_SEARCHING);
     else if (strcmp(value, "SUCCESS") == 0) robotFace.setExpression(EXPR_SUCCESS);
-    else if (strcmp(value, "ESTOP") == 0) robotFace.setExpression(EXPR_ESTOP);
+    else if (strcmp(value, "ESTOP") == 0 && emergencyStopped) robotFace.setExpression(EXPR_ESTOP);
   } else if (strcmp(action, "DISPLAY_SCREEN") == 0) {
     if (!robotFace.isReady() || setupPortal.isSetupMode()) return;
     if (strcmp(value, "FACE") == 0) robotFace.setScreen(SCREEN_FACE);
