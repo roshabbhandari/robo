@@ -89,6 +89,6 @@ def test_run_search_enforces_strict_safesearch(monkeypatch, category):
     monkeypatch.setitem(sys.modules, "ddgs", SimpleNamespace(DDGS=FakeDDGS))
     result = web_search._run_search("safe search", category, "wt-wt", 5)
 
-    assert calls[0][0] == category
+    assert calls[0][0] == ("text" if category == "web" else category)
     assert calls[0][2]["safesearch"] == "on"
     assert result[0]["url"] == "https://example.test/safe"
