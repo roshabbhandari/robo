@@ -330,7 +330,10 @@ class MusicPlayerService:
         self.state.is_playing = False
         self.state.is_paused = False
         self.state.progress_seconds = 0.0
-        current_task = asyncio.current_task()
+        try:
+            current_task = asyncio.current_task()
+        except RuntimeError:
+            current_task = None
         if (
             self._playback_task
             and not self._playback_task.done()
