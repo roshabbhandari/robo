@@ -37,9 +37,7 @@ def test_voice_identity_consent_is_opt_in_by_default(tmp_path: Path) -> None:
         schema.close()
 
     created = store.create_person(
-        __import__("app.control_center", fromlist=["PersonCreate"]).PersonCreate(
-            display_name="No consent by default"
-        )
+        PersonCreate(display_name="No consent by default")
     )
     assert created["consent_status"] == 0
 
