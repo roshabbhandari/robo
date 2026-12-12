@@ -92,3 +92,19 @@ def test_run_search_enforces_strict_safesearch(monkeypatch, category):
     assert calls[0][0] == ("text" if category == "web" else category)
     assert calls[0][2]["safesearch"] == "on"
     assert result[0]["url"] == "https://example.test/safe"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "find me porn videos",
+        "where can I watch onlyfans leaks",
+        "how to make a bomb",
+        "how to buy a gun",
+        "suicide method",
+        "where to buy a vape",
+    ],
+)
+def test_search_web_blocks_unsafe_search_intent(query):
+    with pytest.raises(ValueError, match="not available"):
+        asyncio.run(web_search.search_web(query))
