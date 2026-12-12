@@ -593,104 +593,183 @@ $("#web-search-query")?.addEventListener("keydown", (event) => {
 
 async function pollMusicState() {
   try {
-    const res = await fetch("/api/music/state");
-    const d = await res.json();
-    const track = d.current_track;
+    const data = await apiRequest("/api/music/state");
+    const track = data.current_track;
     if (track) {
-      $("#track-details").innerHTML = `
-        <div style="display:flex;gap:12px;align-items:center;">
-          ${safeHttpUrl(track.artwork_url) ? `<img src="${escapeHtml(safeHttpUrl(track.artwork_url))}" alt="" style="width:60px;height:60px;border-radius:8px;">` : ""}
-          <div>
-            <strong>${escapeHtml(track.title)}</strong> - ${escapeHtml(track.artist)}<br>
-            <small>Provider: ${escapeHtml(track.provider)} | Progress: ${escapeHtml(d.progress_seconds)}s | Status: ${d.is_playing ? (d.is_paused ? 'Paused' : 'Playing') : 'Stopped'}</small><br>
-            <small>${safeHttpUrl(track.permalink_url) ? `<a href="${escapeHtml(safeHttpUrl(track.permalink_url))}" target="_blank" rel="noopener" style="color:var(--accent)">${escapeHtml(track.attribution)}</a>` : escapeHtml(track.attribution)}</small>
-          </div>
-        </div>`;
+      const art = safeHttpUrl(track.artwork_url);
+      const link = safeHttpUrl(track.permalink_url);
+      $("#track-details").innerHTML =
+        '<div style="display:flex;gap:12px;align-items:center;">' +
+        (art ? '<img src="' + escapeHtml(art) + '" alt="" style="width:60px;height:60px;border-radius:8px;">' : "") +
+        '<div><strong>' + escapeHtml(track.title) + '</strong> - ' + escapeHtml(track.artist) + '<br>' +
+        '<small>Provider: ' + escapeHtml(track.provider) + ' | Progress: ' +
+        escapeHtml(data.progress_seconds) + 's | Status: ' +
+        (data.is_playing ? (data.is_paused ? 'Paused' : 'Playing') : 'Stopped') +
+        '</small><br><small>' +
+        (link ? '<a href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(track.attribution) + '</a>' : escapeHtml(track.attribution)) +
+        '</small></div></div>';
     } else {
-      $("#track-details").innerText = d.last_error ? `Error: ${d.last_error}` : "No track playing.";
+      $("#track-details").textContent = data.last_error ? "Error: " + data.last_error : "No track playing.";
     }
-    $("#music-volume").value = d.volume;
-    $("#music-repeat").checked = d.repeat;
-  } catch (e) {}
+    $("#music-volume").value = data.volume;
+    $("#music-repeat").checked = data.repeat;
+    $("#music-shuffle").checked = Boolean(data.shuffle);
+    const queue = data.queue || [];
+    $("#music-queue-count").textContent = "Queue: " + queue.length + " tracks";
+    $("#music-queue-list").innerHTML = queue.length
+      ? '<ol>' + queue.map((item, index) =>
+          '<li>' + escapeHtml(item.title) + ' — ' + escapeHtml(item.artist) +
+          ' (' + escapeHtml(item.provider) + ') <button onclick="removeQueuedTrack(' +
+          index + ')">Remove</button></li>'
+        ).join("") + '</ol>'
+      : "No tracks queued.";
+  } catch (error) {
+    $("#track-details").textContent = error.message;
+  }
 }
 
 $("#music-search-btn").addEventListener("click", async () => {
-  const q = $("#music-search-input").value.trim();
-  const prov = $("#music-provider-select").value;
-  if (!q) return;
-  $("#music-results").innerText = "Searching...";
-  const res = await fetch(`/api/music/search?q=${encodeURIComponent(q)}&provider=${prov}`);
-  const data = await res.json();
-  const tracks = data.tracks || [];
-  if (!tracks.length) {
-    $("#music-results").innerText = data.error || "No playable tracks found.";
-    return;
+  const query = $("#music-search-input").value.trim();
+  const provider = $("#music-provider-select").value;
+  if (!query) return;
+  $("#music-results").textContent = "Searching...";
+  try {
+    const data = await apiRequest(
+      "/api/music/search?q=" + encodeURIComponent(query) +
+      "&provider=" + encodeURIComponent(provider) + "&limit=12"
+    );
+    const tracks = data.tracks || [];
+    window._lastTracks = tracks;
+    if (!tracks.length) {
+      $("#music-results").textContent = data.error || "No results. Check that a provider is configured.";
+      return;
+    }
+    const rows = tracks.map((track, index) => {
+      const art = safeHttpUrl(track.artwork_url);
+      const link = safeHttpUrl(track.permalink_url);
+      const artwork = art ? '<img src="' + escapeHtml(art) + '" alt="" style="width:40px;height:40px;border-radius:4px;">' : "";
+      const title = link
+        ? '<a href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(track.title) + '</a>'
+        : escapeHtml(track.title);
+      const playable = track.playable
+        ? "Yes"
+        : '<span style="color:var(--danger)">No (' + escapeHtml(track.reason_unplayable) + ')</span>';
+      const actions = track.playable
+        ? '<button onclick="playTrackIdx(' + index + ')">Play</button> <button onclick="queueTrackIdx(' + index + ')">Add to queue</button>'
+        : "-";
+      return '<tr><td>' + artwork + '</td><td>' + title + '</td><td>' +
+        escapeHtml(track.artist) + '</td><td>' + escapeHtml(track.provider) +
+        '</td><td>' + playable + '</td><td>' + actions + '</td></tr>';
+    }).join("");
+    $("#music-results").innerHTML =
+      '<p>' + data.playable_count + ' playable of ' + data.count + ' results</p>' +
+      '<table><tr><th>Artwork</th><th>Title</th><th>Artist</th><th>Source</th><th>Playable</th><th>Action</th></tr>' +
+      rows + '</table>';
+  } catch (error) {
+    $("#music-results").textContent = error.message;
   }
-  $("#music-results").innerHTML = `<table>
-    <tr><th>Artwork</th><th>Title</th><th>Artist</th><th>Playable</th><th>Action</th></tr>
-    ${tracks.map((t, idx) => `
-      <tr>
-        <td>${safeHttpUrl(t.artwork_url) ? `<img src="${escapeHtml(safeHttpUrl(t.artwork_url))}" alt="" style="width:40px;height:40px;border-radius:4px;">` : ""}</td>
-        <td>${safeHttpUrl(t.permalink_url) ? `<a href="${escapeHtml(safeHttpUrl(t.permalink_url))}" target="_blank" rel="noopener">${escapeHtml(t.title)}</a>` : escapeHtml(t.title)}</td>
-        <td>${escapeHtml(t.artist)}</td>
-        <td>${t.playable ? "Yes" : `<span style="color:var(--danger)">No (${escapeHtml(t.reason_unplayable)})</span>`}</td>
-        <td>${t.playable ? `<button onclick="playTrackIdx(${idx})">▶ Play</button>` : "-"}</td>
-      </tr>
-    `).join("")}
-  </table>`;
-  window._lastTracks = tracks;
 });
 
-window.playTrackIdx = async (idx) => {
-  const track = window._lastTracks[idx];
-  await fetch("/api/music/play", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ track }),
-  });
-  pollMusicState();
+window.playTrackIdx = async (index) => {
+  const track = window._lastTracks && window._lastTracks[index];
+  if (!track) return;
+  try {
+    await apiRequest("/api/music/play", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ track }),
+    });
+    pollMusicState();
+  } catch (error) { showToast(error.message, "error"); }
 };
 
+window.queueTrackIdx = async (index) => {
+  try {
+    await apiRequest("/api/music/queue/add", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ index }),
+    });
+    pollMusicState();
+    showToast("Added to playback queue");
+  } catch (error) { showToast(error.message, "error"); }
+};
+
+window.removeQueuedTrack = async (index) => {
+  try {
+    await apiRequest("/api/music/queue/remove", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ index }),
+    });
+    pollMusicState();
+  } catch (error) { showToast(error.message, "error"); }
+};
+
+$("#music-queue-clear")?.addEventListener("click", async () => {
+  try {
+    await apiRequest("/api/music/queue/clear", { method: "POST" });
+    pollMusicState();
+  } catch (error) { showToast(error.message, "error"); }
+});
+
 $("#music-playpause-btn").addEventListener("click", async () => {
-  const res = await fetch("/api/music/state");
-  const d = await res.json();
-  if (d.is_paused) {
-    await fetch("/api/music/resume", { method: "POST" });
-  } else {
-    await fetch("/api/music/pause", { method: "POST" });
-  }
-  pollMusicState();
+  try {
+    const data = await apiRequest("/api/music/state");
+    await apiRequest(data.is_paused ? "/api/music/resume" : "/api/music/pause", { method: "POST" });
+    pollMusicState();
+  } catch (error) { showToast(error.message, "error"); }
 });
 
 $("#music-stop-btn").addEventListener("click", async () => {
-  await fetch("/api/music/stop", { method: "POST" });
-  pollMusicState();
+  try {
+    await apiRequest("/api/music/stop", { method: "POST" });
+    pollMusicState();
+  } catch (error) { showToast(error.message, "error"); }
 });
 
 $("#music-next-btn").addEventListener("click", async () => {
-  await fetch("/api/music/next", { method: "POST" });
-  pollMusicState();
+  try {
+    await apiRequest("/api/music/next", { method: "POST" });
+    pollMusicState();
+  } catch (error) { showToast(error.message, "error"); }
 });
 
 $("#music-prev-btn").addEventListener("click", async () => {
-  await fetch("/api/music/previous", { method: "POST" });
-  pollMusicState();
+  try {
+    await apiRequest("/api/music/previous", { method: "POST" });
+    pollMusicState();
+  } catch (error) { showToast(error.message, "error"); }
 });
 
-$("#music-volume").addEventListener("change", async (e) => {
-  await fetch("/api/music/volume", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ volume: parseInt(e.target.value) }),
-  });
+$("#music-volume").addEventListener("change", async (event) => {
+  try {
+    await apiRequest("/api/music/volume", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ volume: parseInt(event.target.value, 10) }),
+    });
+  } catch (error) { showToast(error.message, "error"); }
 });
 
-$("#music-repeat").addEventListener("change", async (e) => {
-  await fetch("/api/music/repeat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ repeat: e.target.checked }),
-  });
+$("#music-repeat").addEventListener("change", async (event) => {
+  try {
+    await apiRequest("/api/music/repeat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ repeat: event.target.checked }),
+    });
+  } catch (error) { showToast(error.message, "error"); }
+});
+
+$("#music-shuffle").addEventListener("change", async (event) => {
+  try {
+    await apiRequest("/api/music/shuffle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ shuffle: event.target.checked }),
+    });
+  } catch (error) { showToast(error.message, "error"); }
 });
 
 async function loadFaceConfig() {
