@@ -559,6 +559,10 @@ class RobotFaceDisplayManager {
   }
 
   void renderCurrentScreen(bool tftDisplay, unsigned long now) {
+    if (currentExpr_ == EXPR_ESTOP) {
+      renderEmergencyStopScreen(tftDisplay);
+      return;
+    }
     if (currentScreen_ == SCREEN_FACE) {
       renderFace();
       if (tftDisplay) renderTftFaceStatus(now);
@@ -574,6 +578,22 @@ class RobotFaceDisplayManager {
     } else {
       renderInfoScreen(tftDisplay);
     }
+  }
+
+  void renderEmergencyStopScreen(bool tftDisplay) {
+    gfx_->fillScreen(0x0000);
+    gfx_->fillRoundRect(4, tftDisplay ? 36 : 10,
+                        displayWidth_ - 8, tftDisplay ? 128 : 44,
+                        6, 0x6000);
+    gfx_->setTextColor(0xFFFF);
+    gfx_->setTextSize(tftDisplay ? 2 : 1);
+    gfx_->setCursor(tftDisplay ? 18 : 8, tftDisplay ? 58 : 18);
+    gfx_->print("EMERGENCY STOP");
+    gfx_->setTextSize(1);
+    gfx_->setCursor(tftDisplay ? 18 : 8, tftDisplay ? 104 : 34);
+    gfx_->print("Movement is blocked.");
+    gfx_->setCursor(tftDisplay ? 18 : 8, tftDisplay ? 122 : 46);
+    gfx_->print("Check rover before reset.");
   }
 
   void renderSensorScreen(bool tftDisplay) {
