@@ -209,6 +209,14 @@ static void sendTelemetry() {
   portENTER_CRITICAL(&sensorMux);
   sensors = sensorSnapshot;
   portEXIT_CRITICAL(&sensorMux);
+  robotFace.updateSensorReadings(
+      sensors.temperatureC,
+      sensors.humidityPercent,
+      sensors.distanceCm,
+      sensors.dhtValid,
+      sensors.ultrasonicValid,
+      sensors.leftIr,
+      sensors.rightIr);
   if (sensors.dhtValid) {
     doc["temperature_c"] = sensors.temperatureC;
     doc["humidity_percent"] = sensors.humidityPercent;
