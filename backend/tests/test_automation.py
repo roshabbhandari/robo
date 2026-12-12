@@ -31,6 +31,19 @@ def test_create_update_delete(store):
         store.get(auto["id"])
 
 
+def test_first_automation_run_is_not_blocked_by_system_uptime(store, monkeypatch):
+    from app import automation as automation_module
+
+    auto = store.create({
+        "name": "first run",
+        "trigger": {"type": "manual"},
+        "actions": [{"type": "notify", "params": {"message": "ready"}}],
+        "cooldown_seconds": 30,
+    })
+    monkeypatch.setattr(automation_module.time, "monotonic", lambda: 5.0)
+    assert store.can_run(auto["id"]) is True
+
+
 def test_conditions_and_cooldown(store):
     auto = store.create({
         "name": "temperature notice",
