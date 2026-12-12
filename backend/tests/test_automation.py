@@ -132,6 +132,26 @@ def test_automation_rejects_malformed_conditions(store):
         })
 
 
+def test_automation_rejects_unhashable_condition_operators_and_logic(store):
+    valid_action = [{"type": "notify", "params": {"message": "test"}}]
+
+    with pytest.raises(ValueError, match="unsupported operator"):
+        store.create({
+            "name": "bad operator type",
+            "trigger": {"type": "manual"},
+            "conditions": [{"field": "temp", "op": ["<"], "value": 20}],
+            "actions": valid_action,
+        })
+
+    with pytest.raises(ValueError, match="logic"):
+        store.create({
+            "name": "bad logic type",
+            "trigger": {"type": "manual"},
+            "conditions": [{"field": "temp", "op": ">", "value": 20, "logic": ["OR"]}],
+            "actions": valid_action,
+        })
+
+
 def test_and_or_logic(store):
     conditions = [
         {"field": "a", "op": ">", "value": 5},
