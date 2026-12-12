@@ -442,7 +442,7 @@ def _assistant_tool_handlers():
     async def get_music_status(arguments: dict) -> dict:
         if arguments:
             raise ValueError("get_music_status accepts no arguments.")
-        return music_srv.state.model_dump()
+        return music_srv.public_state()
 
     async def search_web_tool(arguments: dict) -> dict:
         if set(arguments) - {"query", "category"}:
