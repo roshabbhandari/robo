@@ -149,7 +149,7 @@ def test_ai_config_update_notifies_runtime_without_returning_secret(tmp_path: Pa
         "/api/cc/ai-config",
         json={
             "provider": "AgentRouter",
-            "api_endpoint": "https://agent-router.net/aggregate/openai/v1",
+            "api_endpoint": "https://co.agentrouter.org/v1",
             "api_key": "runtime-secret-5678",
             "model_id": "deepseek-v4-flash",
         },
