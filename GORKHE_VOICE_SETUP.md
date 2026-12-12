@@ -25,7 +25,7 @@ AGENTROUTER_BASE_URL=https://co.agentrouter.org/v1
 AGENTROUTER_MODEL=deepseek-v4-flash
 ```
 
-Use a valid AgentRouter key in the local environment. A configured key is not proof of account access; a previous real request using the supplied key returned HTTP 401. Keep voice disabled until authenticated model access is confirmed. TTS requires outbound internet. Edge TTS does not provide Nepali voice output in this integration.
+Use an AgentRouter key in the local environment. A configured key is not proof of account access; the previous HTTP 401 was returned by the old legacy endpoint, not this current base URL. Check `GET https://co.agentrouter.org/v1/models` with the key and keep voice disabled until the model catalog and a real text request are confirmed. TTS requires outbound internet. Edge TTS does not provide Nepali voice output in this integration.
 
 ## Start the backend
 
