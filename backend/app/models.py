@@ -40,7 +40,7 @@ class DeviceDisplayCommand(BaseModel):
     value: Literal[
         "IDLE", "LISTENING", "THINKING", "SPEAKING", "HAPPY",
         "CONFUSED", "SURPRISED", "SLEEPING", "ERROR", "MUSIC",
-        "SEARCHING", "SUCCESS", "ESTOP", "FACE", "MUSIC_PLAYER",
+        "SEARCHING", "SUCCESS", "FACE", "MUSIC_PLAYER",
         "STATUS", "SENSORS", "WEATHER", "TIME", "AI_ASSISTANT",
         "WIFI_STATUS", "NOTIFICATIONS"
     ]
