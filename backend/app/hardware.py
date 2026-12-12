@@ -135,7 +135,7 @@ _COMPONENTS: tuple[dict[str, Any], ...] = (
         "id": "tft",
         "name": "TFT display",
         "category": "Display",
-        "model": "ST7789 driver configured; panel unverified",
+        "model": "Adafruit_ILI9341 driver configured; panel unverified",
         "protocol": "SPI",
         "kind": "tft",
         "pins": (
@@ -170,7 +170,7 @@ _COMPONENTS: tuple[dict[str, Any], ...] = (
         "id": "motor_driver",
         "name": "Motor driver",
         "category": "Actuator driver",
-        "model": "Physical model, voltage, and current limits unknown",
+        "model": "L298N identified by the project owner; motor voltage, stall current, and wiring unverified",
         "protocol": "GPIO / PWM (not assigned)",
         "kind": "motor_driver",
         "pins": (
@@ -359,10 +359,17 @@ def _component_status(
             return "Disconnected", "The controller is not reporting live telemetry.", None
         return "Not physically tested", "Touch driver initialization and panel response are not verified.", None
 
-    if kind in {"motor_driver", "motors"}:
+    if kind == "motor_driver":
         return (
             "Configuration required",
-            "Driver model, GPIO outputs, motor electrical ratings, and power design are unconfirmed.",
+            "L298N identified by the project owner; GPIO assignments, motor stall current, and power design still require verification.",
+            None,
+        )
+
+    if kind == "motors":
+        return (
+            "Configuration required",
+            "Motor voltage, combined stall current, wiring, and compatibility with the L298N have not been verified.",
             None,
         )
 
