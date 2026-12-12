@@ -2,94 +2,145 @@ import asyncio
 from datetime import datetime, timezone
 
 import pytest
+
 from backend.app.automation import AutomationStore
 
 
-def test_create_update_delete():
-    store = AutomationStore()
-    auto = store.create({"name": "t", "trigger": {"type": "manual"}, "actions": [{"type": "speak", "params": {"message": "hi"}}]})
-    assert auto["name"] == "t"
-    updated = store.update(auto["id"], {"name": "t2", "cooldown_seconds": 5})
-    assert updated["name"] == "t2"
+@pytest.fixture
+def store(tmp_path):
+    return AutomationStore(
+        store_path=tmp_path / "automations.json",
+        history_path=tmp_path / "automation_history.json",
+    )
+
+
+def test_create_update_delete(store):
+    auto = store.create({
+        "name": "test notification",
+        "trigger": {"type": "manual"},
+        "actions": [{"type": "notify", "params": {"message": "hello"}}],
+    })
+    assert auto["name"] == "test notification"
+
+    updated = store.update(auto["id"], {"name": "updated notification", "cooldown_seconds": 5})
+    assert updated["name"] == "updated notification"
+    assert updated["cooldown_seconds"] == 5
+
     assert store.delete(auto["id"]) is True
     with pytest.raises(KeyError):
         store.get(auto["id"])
 
 
-def test_conditions_and_cooldown():
-    store = AutomationStore()
-    auto = store.create({"name": "c", "trigger": {}, "conditions": [{"field": "temp", "op": ">", "value": 20}], "actions": [{"type": "speak", "params": {"message": "hot"}}], "cooldown_seconds": 0})
-    # condition false
+def test_conditions_and_cooldown(store):
+    auto = store.create({
+        "name": "temperature notice",
+        "trigger": {"type": "manual"},
+        "conditions": [{"field": "temp", "op": ">", "value": 20}],
+        "actions": [{"type": "notify", "params": {"message": "It is hot."}}],
+        "cooldown_seconds": 30,
+    })
+
     class DummyState:
-        def add_log(self, *a, **k): pass
-    res = store.execute(auto["id"], "manual", {"temp": 10}, DummyState(), None)
-    assert res["status"] == "skipped"
-    # condition true first run
-    res2 = store.execute(auto["id"], "manual", {"temp": 30}, DummyState(), None)
-    assert res2["status"] == "partial"
-    assert "not currently supported" in res2["errors"][0]
+        def add_log(self, *args, **kwargs):
+            return None
+
+    skipped = store.execute(auto["id"], "manual", {"temp": 10}, DummyState(), None)
+    assert skipped["status"] == "skipped"
+
+    partial = store.execute(auto["id"], "manual", {"temp": 30}, DummyState(), None)
+    assert partial["status"] == "partial"
+    assert "Notification delivery is unavailable" in partial["errors"][0]
+    assert store.can_run(auto["id"]) is False
 
 
-def test_daily_time_trigger_matches_configured_timezone():
-    store = AutomationStore()
+def test_daily_time_trigger_matches_configured_timezone(store):
     auto = store.create({
         "name": "daily",
         "trigger": {"type": "daily_time", "at": "12:00", "timezone": "Asia/Kathmandu"},
         "actions": [{"type": "notify", "params": {"message": "Hello"}}],
     })
-    try:
-        instant = datetime(2026, 12, 1, 6, 15, tzinfo=timezone.utc)
-        assert auto["id"] in [item["id"] for item in store.due_daily_automations(instant)]
-        before = datetime(2026, 12, 1, 6, 14, tzinfo=timezone.utc)
-        assert auto["id"] not in [item["id"] for item in store.due_daily_automations(before)]
-    finally:
-        store.delete(auto["id"])
+    instant = datetime(2026, 12, 1, 6, 15, tzinfo=timezone.utc)
+    assert auto["id"] in [item["id"] for item in store.due_daily_automations(instant)]
+
+    before = datetime(2026, 12, 1, 6, 14, tzinfo=timezone.utc)
+    assert auto["id"] not in [item["id"] for item in store.due_daily_automations(before)]
 
 
-def test_notification_action_is_delivered_and_logged():
-    store = AutomationStore()
-    auto = store.create({
-        "name": "notify",
-        "trigger": {"type": "manual"},
-        "actions": [{"type": "notify", "params": {"message": "Test notification"}}],
-    })
+def test_notification_action_is_delivered_and_logged(store):
     messages = []
 
     class DummyState:
         def add_log(self, kind, message):
             messages.append({"log": message})
 
-    async def run():
-        result = store.execute(auto["id"], "manual", {}, DummyState(), lambda message: collect(message))
-        await asyncio.sleep(0)
-        return result
-
     async def collect(message):
         messages.append(message)
 
-    try:
-        result = asyncio.run(run())
-        assert result["status"] == "success"
-        assert any(item.get("type") == "automation" for item in messages)
-        assert any("Test notification" in item.get("log", "") for item in messages)
-    finally:
-        store.delete(auto["id"])
+    async def run():
+        auto = store.create({
+            "name": "notify",
+            "trigger": {"type": "manual"},
+            "actions": [{"type": "notify", "params": {"message": "Test notification"}}],
+        })
+        result = store.execute(
+            auto["id"],
+            "manual",
+            {},
+            DummyState(),
+            lambda payload: collect(payload),
+        )
+        await asyncio.sleep(0)
+        return result
+
+    result = asyncio.run(run())
+    assert result["status"] == "success"
+    assert any(item.get("type") == "automation" for item in messages)
+    assert any("Test notification" in item.get("log", "") for item in messages)
 
 
-def test_and_or_logic():
-    store = AutomationStore()
-    conds = [
-        {"field": "a", "op": ">", "value": 5, "logic": "AND"},
+def test_automation_rejects_unsupported_triggers_and_actions(store):
+    with pytest.raises(ValueError, match="Trigger type"):
+        store.create({
+            "name": "unknown trigger",
+            "trigger": {},
+            "actions": [{"type": "notify", "params": {"message": "test"}}],
+        })
+
+    with pytest.raises(ValueError, match="only notification"):
+        store.create({
+            "name": "unsupported action",
+            "trigger": {"type": "manual"},
+            "actions": [{"type": "speak", "params": {"message": "hello"}}],
+        })
+
+
+def test_automation_rejects_malformed_conditions(store):
+    with pytest.raises(ValueError, match="Condition"):
+        store.create({
+            "name": "bad conditions",
+            "trigger": {"type": "manual"},
+            "conditions": ["not-an-object"],
+            "actions": [{"type": "notify", "params": {"message": "test"}}],
+        })
+
+    with pytest.raises(ValueError, match="logic"):
+        store.create({
+            "name": "bad logic",
+            "trigger": {"type": "manual"},
+            "conditions": [{"field": "temp", "op": ">", "value": 20, "logic": "XOR"}],
+            "actions": [{"type": "notify", "params": {"message": "test"}}],
+        })
+
+
+def test_and_or_logic(store):
+    conditions = [
+        {"field": "a", "op": ">", "value": 5},
         {"field": "b", "op": "<", "value": 10, "logic": "OR"},
     ]
-    # adjust first without logic override? eval uses first as base
-    conds = [{"field": "a", "op": ">", "value": 5}, {"field": "b", "op": "<", "value": 10, "logic": "OR"}]
-    assert store.eval_conditions(conds, {"a": 1, "b": 1}) is True
+    assert store.eval_conditions(conditions, {"a": 1, "b": 1}) is True
     assert store.eval_conditions([{"field": "a", "op": ">", "value": 5}], {"a": 1}) is False
 
 
-def test_invalid_sensor_value():
-    store = AutomationStore()
-    conds = [{"field": "distance", "op": "<", "value": 10}]
-    assert store.eval_conditions(conds, {"distance": None}) is False
-
+def test_invalid_sensor_value_returns_false(store):
+    conditions = [{"field": "distance", "op": "<", "value": 10}]
+    assert store.eval_conditions(conditions, {"distance": None}) is False
