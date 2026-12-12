@@ -279,8 +279,34 @@ static void setMotorPinsUnsafe(bool in1, bool in2, bool in3, bool in4, int speed
   if (validPin(MOTOR_ENABLE_B_PIN)) analogWrite(MOTOR_ENABLE_B_PIN, pwm);
 }
 
-static void executeAction(const char* action, int speed) {
-  if (strcmp(action, "EMERGENCY_STOP") == 0) {
+static void executeAction(const char* action, int speed, const char* value) {
+  if (strcmp(action, "DISPLAY_EXPRESSION") == 0) {
+    if (!robotFace.isReady() || setupPortal.isSetupMode()) return;
+    if (strcmp(value, "IDLE") == 0) robotFace.setExpression(EXPR_IDLE);
+    else if (strcmp(value, "LISTENING") == 0) robotFace.setExpression(EXPR_LISTENING);
+    else if (strcmp(value, "THINKING") == 0) robotFace.setExpression(EXPR_THINKING);
+    else if (strcmp(value, "SPEAKING") == 0) robotFace.setExpression(EXPR_SPEAKING);
+    else if (strcmp(value, "HAPPY") == 0) robotFace.setExpression(EXPR_HAPPY);
+    else if (strcmp(value, "CONFUSED") == 0) robotFace.setExpression(EXPR_CONFUSED);
+    else if (strcmp(value, "SURPRISED") == 0) robotFace.setExpression(EXPR_SURPRISED);
+    else if (strcmp(value, "SLEEPING") == 0) robotFace.setExpression(EXPR_SLEEPING);
+    else if (strcmp(value, "ERROR") == 0) robotFace.setExpression(EXPR_ERROR);
+    else if (strcmp(value, "MUSIC") == 0) robotFace.setExpression(EXPR_MUSIC);
+    else if (strcmp(value, "SEARCHING") == 0) robotFace.setExpression(EXPR_SEARCHING);
+    else if (strcmp(value, "SUCCESS") == 0) robotFace.setExpression(EXPR_SUCCESS);
+    else if (strcmp(value, "ESTOP") == 0) robotFace.setExpression(EXPR_ESTOP);
+  } else if (strcmp(action, "DISPLAY_SCREEN") == 0) {
+    if (!robotFace.isReady() || setupPortal.isSetupMode()) return;
+    if (strcmp(value, "FACE") == 0) robotFace.setScreen(SCREEN_FACE);
+    else if (strcmp(value, "MUSIC_PLAYER") == 0) robotFace.setScreen(SCREEN_MUSIC_PLAYER);
+    else if (strcmp(value, "STATUS") == 0) robotFace.setScreen(SCREEN_STATUS);
+    else if (strcmp(value, "SENSORS") == 0) robotFace.setScreen(SCREEN_SENSORS);
+    else if (strcmp(value, "WEATHER") == 0) robotFace.setScreen(SCREEN_WEATHER);
+    else if (strcmp(value, "TIME") == 0) robotFace.setScreen(SCREEN_TIME);
+    else if (strcmp(value, "AI_ASSISTANT") == 0) robotFace.setScreen(SCREEN_AI_ASSISTANT);
+    else if (strcmp(value, "WIFI_STATUS") == 0) robotFace.setScreen(SCREEN_WIFI_STATUS);
+    else if (strcmp(value, "NOTIFICATIONS") == 0) robotFace.setScreen(SCREEN_NOTIFICATIONS);
+  } else if (strcmp(action, "EMERGENCY_STOP") == 0) {
     emergencyStopNow();
   } else if (strcmp(action, "STOP") == 0) {
     portENTER_CRITICAL(&motorMux);
@@ -334,7 +360,8 @@ static void pollControllerCommands() {
       for (JsonObject command : doc["commands"].as<JsonArray>()) {
         const char* action = command["action"] | "";
         int speed = command["speed"] | 0;
-        executeAction(action, speed);
+        const char* value = command["value"] | "";
+        executeAction(action, speed, value);
       }
     }
   }
