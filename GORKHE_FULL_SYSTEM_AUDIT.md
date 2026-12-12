@@ -1,39 +1,43 @@
-# GORKHE Full System Audit
+# GORKHE Full System Audit — Historical Snapshot
 
-## Overall results
-- Backend tests: 41 passed.
-- Firmware build: SUCCESS (15.1% RAM, 18.4% Flash).
-- AI provider: live request succeeded; model returned a real response (Nepali greeting, not the exact requested string).
+> This document records an earlier development-stage audit. Its test counts,
+> firmware result, and AgentRouter request result are historical and must not
+> be treated as current verification. See the repository README and the latest
+> GitHub Actions run for current software checks.
 
-## AI verification
-- Provider: AgentRouter (https://agent-router.net/aggregate/openai/v1)
-- Model: deepseek-v4-flash
-- API key: present (not printed)
-- Request result: success
-- Response result: real model response received
-- Frontend display: not tested in browser
+## Historical results (not current)
 
-## Hardware verification
-- GPIO config matches CONNECTIONS.md
-- Firmware compiles
-- Physical sensors: Not physically tested
+- Backend tests: 41 passed at the time of the original audit.
+- Firmware build: SUCCESS in that earlier local build (15.1% RAM, 18.4% Flash).
+- AI provider: one earlier real request through the legacy
+  `https://agent-router.net/aggregate/openai/v1` endpoint returned a response.
+- A later request against that legacy endpoint returned HTTP 401. Neither result
+  verifies access through the current `https://co.agentrouter.org/v1` endpoint.
 
-## Software verification
-- Backend: running, endpoints responsive
-- Frontend: not browser-tested
-- Database: SQLite working
-- Wi-Fi: not physically tested
-- Audio pipeline: not physically tested
+## Historical hardware observations
 
-## Fixes performed
-- backend/app/config.py: added missing_configuration()
-- backend/app/main.py: added /api/diagnostics/configuration and /api/backup/export
-- HARDWARE_CHECKLIST.md created
+- GPIO config matched the connection document at the time.
+- Firmware compiled.
+- Physical sensors, displays, audio, camera, motors, servo, battery, Wi-Fi, and
+  complete end-to-end behavior were not physically verified.
 
-## Remaining problems
-- Motor pins unconfirmed
-- Servo model/power unconfirmed
-- OLED controller unconfirmed
-- Battery ADC unconfirmed
-- Camera disabled
-- Microphone capture not implemented
+## Known outstanding items
+
+- Motor driver identified by the project owner as L298N; exact module revision,
+  motor voltage, combined stall current, wiring, and power design are unverified.
+- Motor GPIO pins remain unassigned and motor control stays disabled.
+- Servo model and power are unconfirmed.
+- OLED controller is unconfirmed and OLED is inactive in the TFT firmware build.
+- TFT driver is ILI9341 in the current firmware; display operation still needs
+  physical confirmation.
+- Camera firmware remains disabled; physical ESP32-CAM variant is unconfirmed.
+- Microphone and speaker physical capture/playback remain unverified.
+- AgentRouter current endpoint, credential, model catalog, and model availability
+  still require authenticated verification.
+- Vision remains gated until a real image-input request succeeds.
+- Wake-word detection is not implemented; current voice activation uses energy
+  based voice activity detection.
+
+For the current CI test count, dashboard syntax, Python compile, and firmware
+build status, check the latest workflow run linked from the repository Actions
+tab. Successful CI does not prove physical hardware operation.
