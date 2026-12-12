@@ -21,7 +21,7 @@ STT_MODEL=tiny
 STT_LANGUAGE=auto
 TTS_PROVIDER=edge-tts
 TTS_VOICE=en-US-AriaNeural
-AGENTROUTER_BASE_URL=https://agent-router.net/aggregate/openai/v1
+AGENTROUTER_BASE_URL=https://co.agentrouter.org/v1
 AGENTROUTER_MODEL=deepseek-v4-flash
 ```
 
