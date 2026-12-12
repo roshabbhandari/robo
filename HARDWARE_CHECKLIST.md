@@ -38,7 +38,7 @@ configured/proposed; physical wiring has not been verified. See
 
 ## Current validation
 
-- Backend: 60 tests passed.
+- Backend CI: 124 tests passed, 1 skipped.
 - Dashboard JavaScript syntax check: passed.
-- ESP32-S3 PlatformIO build: passed.
+- ESP32-S3 PlatformIO build: passed in CI; see the latest run link in README.
 - Physical hardware tests: not performed.
