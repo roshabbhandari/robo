@@ -118,8 +118,10 @@ Current motor limits and interlocks:
 - `MOTOR_SPECS_CONFIRMED = 0`.
 - `MOTOR_POWER_CONFIRMED = 0`.
 - Motor control stays inactive until all six GPIOs are assigned and both confirmations are enabled.
-- The actual driver model and output terminals are unknown. Do not assume L298N
-  or another driver from previous notes.
+- The project owner has identified the installed driver as an L298N. The exact
+  module revision, output-terminal mapping, logic supply, motor voltage and
+  combined stall current, thermal/current limits, and power wiring remain
+  unverified. Confirm those details before assigning pins or enabling motors.
 - Use an external motor supply sized from verified stall current, common ground,
   and logic-level protection. Do not power motors from the ESP32 regulator.
 
