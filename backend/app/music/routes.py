@@ -3,7 +3,6 @@ from pydantic import BaseModel, Field
 from typing import Literal
 from fastapi.responses import StreamingResponse
 from .player import MusicPlayerService
-from .base import TrackInfo
 
 router = APIRouter(prefix="/api/music", tags=["music"])
 
@@ -29,8 +28,9 @@ class SetShuffleRequest(BaseModel):
     shuffle: bool
 
 
-class SelectTrackRequest(BaseModel):
-    track: TrackInfo
+class TrackReferenceRequest(BaseModel):
+    track_id: str = Field(min_length=1, max_length=128)
+    provider: Literal["SoundCloud", "Jamendo"]
 
 
 class QueueIndexRequest(BaseModel):
@@ -42,9 +42,25 @@ class ProviderConfigRequest(BaseModel):
     client_id: str = Field(max_length=300)
 
 
+def _safe_track(track):
+    data = track.model_dump()
+    data.pop("playback_url", None)
+    return data
+
+
+def _find_current_search_result(service: MusicPlayerService, req: TrackReferenceRequest):
+    return next(
+        (
+            track for track in service.state.playlist
+            if track.id == req.track_id and track.provider == req.provider
+        ),
+        None,
+    )
+
+
 @router.get("/state")
 def get_state():
-    return get_music_service().state.model_dump()
+    return get_music_service().public_state()
 
 
 @router.get("/providers")
@@ -75,29 +91,32 @@ async def search_tracks(
         "provider": provider,
         "count": len(tracks),
         "playable_count": sum(1 for track in tracks if track.playable),
-        "tracks": [track.model_dump() for track in tracks],
+        "tracks": [_safe_track(track) for track in tracks],
         "error": service.state.last_error,
     }
 
 
 @router.post("/play")
-async def play_track(req: SelectTrackRequest):
+async def play_track(req: TrackReferenceRequest):
     service = get_music_service()
-    ok = await service.play_track(req.track)
+    track = _find_current_search_result(service, req)
+    if track is None:
+        raise HTTPException(status_code=404, detail="Track is not in the current search results. Search again before playing.")
+    ok = await service.play_track(track)
     if not ok:
         raise HTTPException(status_code=400, detail=service.state.last_error or "Playback failed to start")
-    return {"ok": True, "state": service.state.model_dump()}
+    return {"ok": True, "state": service.public_state()}
 
 
 @router.post("/queue/add")
-def queue_add(req: QueueIndexRequest):
+def queue_add(req: TrackReferenceRequest):
     service = get_music_service()
-    if req.index >= len(service.state.playlist):
-        raise HTTPException(status_code=404, detail="Search result not found.")
-    track = service.state.playlist[req.index]
+    track = _find_current_search_result(service, req)
+    if track is None:
+        raise HTTPException(status_code=404, detail="Track is not in the current search results. Search again before queueing.")
     if not service.enqueue_track(track):
         raise HTTPException(status_code=400, detail=service.state.last_error or "Track could not be queued.")
-    return {"ok": True, "queue": [item.model_dump() for item in service.state.queue]}
+    return {"ok": True, "queue": [_safe_track(item) for item in service.state.queue]}
 
 
 @router.post("/queue/remove")
@@ -105,7 +124,7 @@ def queue_remove(req: QueueIndexRequest):
     service = get_music_service()
     if not service.remove_queued_track(req.index):
         raise HTTPException(status_code=404, detail="Queued track not found.")
-    return {"ok": True, "queue": [item.model_dump() for item in service.state.queue]}
+    return {"ok": True, "queue": [_safe_track(item) for item in service.state.queue]}
 
 
 @router.post("/queue/clear")
@@ -126,21 +145,21 @@ def set_shuffle(req: SetShuffleRequest):
 def pause_music():
     service = get_music_service()
     service.pause()
-    return {"ok": True, "state": service.state.model_dump()}
+    return {"ok": True, "state": service.public_state()}
 
 
 @router.post("/resume")
 def resume_music():
     service = get_music_service()
     service.resume()
-    return {"ok": True, "state": service.state.model_dump()}
+    return {"ok": True, "state": service.public_state()}
 
 
 @router.post("/stop")
 def stop_music():
     service = get_music_service()
     service.stop()
-    return {"ok": True, "state": service.state.model_dump()}
+    return {"ok": True, "state": service.public_state()}
 
 
 @router.post("/volume")
@@ -161,14 +180,14 @@ def set_repeat(req: SetRepeatRequest):
 async def next_track():
     service = get_music_service()
     ok = await service.next_track()
-    return {"ok": ok, "state": service.state.model_dump()}
+    return {"ok": ok, "state": service.public_state()}
 
 
 @router.post("/previous")
 async def previous_track():
     service = get_music_service()
     ok = await service.previous_track()
-    return {"ok": ok, "state": service.state.model_dump()}
+    return {"ok": ok, "state": service.public_state()}
 
 
 @router.post("/provider")
