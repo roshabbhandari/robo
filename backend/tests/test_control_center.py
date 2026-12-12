@@ -23,6 +23,27 @@ def _make_client(tmp_path: Path) -> TestClient:
     return TestClient(app)
 
 
+
+def test_voice_identity_consent_is_opt_in_by_default(tmp_path: Path) -> None:
+    store = ControlCenterStore(tmp_path)
+    schema = store._connect()
+    try:
+        consent_column = next(
+            column for column in schema.execute("PRAGMA table_info(people)").fetchall()
+            if column["name"] == "consent_status"
+        )
+        assert consent_column["dflt_value"] == "0"
+    finally:
+        schema.close()
+
+    created = store.create_person(
+        __import__("app.control_center", fromlist=["PersonCreate"]).PersonCreate(
+            display_name="No consent by default"
+        )
+    )
+    assert created["consent_status"] == 0
+
+
 def test_people_and_voice_identity(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
 
