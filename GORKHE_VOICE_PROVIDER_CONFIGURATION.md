@@ -10,7 +10,7 @@ AGENTROUTER_MODEL=deepseek-v4-flash
 AGENTROUTER_API_KEY=configure-locally
 ```
 
-AgentRouter remains the reasoning provider; no local conversational fallback is used. A real request using the previously supplied credential returned HTTP 401, so current account access and model availability are unconfirmed. Replace credentials locally and retest before enabling voice. Do not assume usage is free or unlimited.
+AgentRouter remains the reasoning provider; no local conversational fallback is implemented. The earlier HTTP 401 was recorded against the legacy endpoint; the current `https://co.agentrouter.org/v1` endpoint and account access still need a fresh authenticated catalog and chat test. Keep credentials local and do not enable voice until both tests succeed. Do not assume usage is free or unlimited.
 
 This implementation has not verified or integrated an AgentRouter speech/audio route. AgentRouter is used only for text reasoning.
 
