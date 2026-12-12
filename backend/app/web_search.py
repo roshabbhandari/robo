@@ -14,6 +14,12 @@ _SUPPORTED_REGIONS = {
 _cache: dict[tuple[str, str, str, int], tuple[float, list[dict[str, Any]]]] = {}
 _cache_lock = asyncio.Lock()
 _CACHE_TTL_SECONDS = 60
+_BLOCKED_QUERY_PATTERNS = (
+    re.compile(r"\b(?:porn|pornography|xxx|onlyfans|sex tape|nude photos?|explicit videos?)\b", re.I),
+    re.compile(r"\b(?:suicide method|self[- ]harm method|how to hurt myself|how to kill myself)\b", re.I),
+    re.compile(r"\b(?:how to (?:make|build|construct) (?:a )?(?:bomb|explosive|weapon|gun)|attack plan)\b", re.I),
+    re.compile(r"\b(?:buy (?:a )?(?:gun|firearm|ammunition|explosives?|vape|cigarettes?|alcohol|weed|cannabis|illegal drugs))\b", re.I),
+)
 
 
 class WebSearchError(RuntimeError):
@@ -92,6 +98,8 @@ async def search_web(
     clean_query = query.strip() if isinstance(query, str) else ""
     if not clean_query or len(clean_query) > 180:
         raise ValueError("Search query must contain 1 to 180 characters.")
+    if any(pattern.search(clean_query) for pattern in _BLOCKED_QUERY_PATTERNS):
+        raise ValueError("This search request is not available. Try a safe, informational query instead.")
     if not isinstance(category, str) or category not in _ALLOWED_CATEGORIES:
         raise ValueError("Search category must be web, news, images, or videos.")
     if not isinstance(region, str) or region not in _SUPPORTED_REGIONS:
