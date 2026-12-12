@@ -119,7 +119,7 @@ class RobotState:
         expressions = {
             "IDLE", "LISTENING", "THINKING", "SPEAKING", "HAPPY",
             "CONFUSED", "SURPRISED", "SLEEPING", "ERROR", "MUSIC",
-            "SEARCHING", "SUCCESS", "ESTOP",
+            "SEARCHING", "SUCCESS",
         }
         screens = {
             "FACE", "MUSIC_PLAYER", "STATUS", "SENSORS", "WEATHER",
