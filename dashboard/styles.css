@@ -76,3 +76,52 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .sidebar.open { left: 0; }
   .btn-icon { display: inline-block; }
 }
+
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 180px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.chat-message {
+  max-width: min(780px, 94%);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-message p { margin: 6px 0 0; }
+.chat-message small { display: block; opacity: .7; margin-top: 7px; }
+.chat-user { align-self: flex-end; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.chat-assistant { align-self: flex-start; background: var(--surface); }
+.search-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+.search-result:last-child { border-bottom: 0; }
+.search-result img {
+  width: 112px;
+  max-height: 86px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+.search-result a { color: var(--accent); font-weight: 650; overflow-wrap: anywhere; }
+.search-result p { margin: 5px 0; }
+.search-result small { opacity: .7; }
+@media (max-width: 600px) {
+  .search-result img { width: 78px; max-height: 70px; }
+  .chat-message { max-width: 100%; }
+  #sec-music table { display: block; overflow-x: auto; }
+}
