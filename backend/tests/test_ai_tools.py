@@ -1,6 +1,6 @@
 import asyncio
 
-from app.ai_tools import chat_with_tools
+from app.ai_tools import TOOL_DEFINITIONS, chat_with_tools
 
 
 def _tool_response(name, arguments):
@@ -89,7 +89,7 @@ def test_unknown_ai_tool_is_rejected_without_execution(monkeypatch):
 
 def test_chat_with_tools_rejects_excessive_tool_requests(monkeypatch):
     response = _tool_response("read_temperature", {})
-    response["tool_calls"] = response["tool_calls"] * 5
+    response["tool_calls"] = response["tool_calls"] * 6
 
     async def fake_completion(settings, messages, **kwargs):
         return response
@@ -104,6 +104,31 @@ def test_chat_with_tools_rejects_excessive_tool_requests(monkeypatch):
             )
         )
     except RuntimeError as exc:
-        assert "limit is 4" in str(exc)
+        assert "limit is 5" in str(exc)
     else:
         raise AssertionError("Excessive tool calls must be rejected.")
+
+
+
+def test_ai_tool_registry_includes_web_music_and_display_but_not_raw_hardware():
+    names = {
+        item["function"]["name"]
+        for item in TOOL_DEFINITIONS
+    }
+
+    assert {
+        "get_hardware_status",
+        "search_web",
+        "search_music",
+        "play_music_result",
+        "queue_music_result",
+        "control_music",
+        "set_display_expression",
+        "set_display_screen",
+    }.issubset(names)
+    assert not {
+        "write_gpio",
+        "move_motors",
+        "control_servo",
+        "run_firmware_code",
+    }.intersection(names)
