@@ -84,7 +84,7 @@ class ComponentItem(BaseModel):
 
 class AIConfigUpdate(BaseModel):
     provider: str = "AgentRouter"
-    api_endpoint: str = "https://agent-router.net/aggregate/openai/v1"
+    api_endpoint: str = "https://co.agentrouter.org/v1"
     api_key: str | None = None
     model_id: str = "deepseek-v4-flash"
     request_timeout: int = Field(default=30, ge=5, le=120)
@@ -218,7 +218,7 @@ class ControlCenterStore:
                 json.dumps(
                     {
                         "provider": "AgentRouter",
-                        "api_endpoint": "https://agent-router.net/aggregate/openai/v1",
+                        "api_endpoint": "https://co.agentrouter.org/v1",
                         "model_id": "deepseek-v4-flash",
                         "request_timeout": 30,
                         "token_limit": 2048,
