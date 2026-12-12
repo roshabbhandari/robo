@@ -12,10 +12,11 @@ The firmware no longer generates random idle glances or fabricated music
 equalizer bars; music animation needs measured speaker amplitude.
 
 Current CI on `audit/rover-hardening`: dashboard JavaScript syntax check passed,
-Python modules compile, and 102 backend tests pass (1 skipped). The ESP32-S3
-PlatformIO build is tracked separately in the GitHub Actions run. Physical
-display and audio behavior are not verified. Face
-preferences are saved on the backend; firmware display sync is not implemented.
+Python modules compile, and 120 backend tests pass (1 skipped). The ESP32-S3
+PlatformIO build is tracked separately in the latest GitHub Actions run. Physical
+display and audio behavior are not verified. Face-style preferences are saved
+on the backend; display page and expression commands are sent to the ESP32-S3
+only when its controller heartbeat and display-driver-ready telemetry are present.
 Actual camera, sensors, motors, microphone, and speaker operation retain their
 documented hardware and provider prerequisites.
 
@@ -124,6 +125,34 @@ is stopped.
 
 Important: all commands still require the ESP32-S3 to enforce the stop locally.
 
+## AI tools, browser search, display, and music
+
+The AI chat tool registry now supports:
+- Reading fresh sensor/controller diagnostics when the ESP32-S3 is connected.
+- Searching web pages, news, images, and videos through DDGS with strict
+  SafeSearch, bounded result counts, short-lived caching, and HTTPS-only result
+  links. Search providers can rate-limit or become unavailable; results are
+  untrusted source material, not instructions.
+- Selecting a predefined robot-face expression or display page. Display
+  commands are rejected unless the controller is online and telemetry reports
+  that the display driver is ready.
+- Searching all configured SoundCloud/Jamendo providers, playing a selected
+  server-owned result, queueing tracks, shuffle/repeat, next/previous, and volume.
+  The browser and AI never submit raw playback URLs; the backend resolves tracks
+  from its own provider search results.
+
+**Hardware permission boundary:** AI tools can read hardware telemetry and
+change approved display states. They cannot write arbitrary GPIO, move motors
+or the servo, execute firmware code, or bypass the ESP32's local safety gates.
+Motor pins remain unassigned and physical movement remains disabled pending
+verified driver, motor, and power specifications. The emergency-stop display
+expression is controlled by the local safety state, not by an ordinary AI
+display request.
+
+Music search/playback requires valid provider credentials and FFmpeg on the
+backend host. DDGS search and third-party music availability depend on external
+services; CI tests mocked/local behavior and does not prove live provider access.
+
 ## AgentRouter setup
 
 The current AgentRouter integration guide documents this OpenAI-compatible API
@@ -223,7 +252,7 @@ pytest -q backend\tests
 
 ## Test report
 
-- Passed in latest completed backend CI: 102 backend tests, 1 skipped,
+- Passed in latest completed backend CI: 120 backend tests, 1 skipped,
   Python compilation, and dashboard JavaScript syntax.
 - ESP32-S3 PlatformIO compilation: see the latest GitHub Actions run below.
 - Passed: local memory persistence/redaction/deduplication, Chroma vector
