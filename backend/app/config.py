@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     roast_mode_enabled: bool = False
     timezone_name: str = "Asia/Kathmandu"
     weather_location: str = "Kathmandu"
-    web_search_region: str = "np-en"
+    web_search_region: str = "wt-wt"
     weather_cache_ttl_seconds: int = Field(default=900, ge=60, le=86400)
     weather_forecast_url: str = "https://api.open-meteo.com/v1/forecast"
     weather_geocoding_url: str = "https://geocoding-api.open-meteo.com/v1/search"
