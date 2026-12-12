@@ -82,7 +82,15 @@ class MusicPlayerService:
                 else:
                     results.extend(response)
             self.state.playlist = results[:limit * len(selected)]
-            self.state.playlist_index = -1
+            self.state.playlist_index = next(
+                (
+                    index for index, item in enumerate(self.state.playlist)
+                    if self.state.current_track
+                    and item.id == self.state.current_track.id
+                    and item.provider == self.state.current_track.provider
+                ),
+                -1,
+            )
             self.state.last_error = "; ".join(errors) if errors else (
                 None if results else "No playable or available results were returned by configured providers."
             )
@@ -98,7 +106,15 @@ class MusicPlayerService:
         try:
             results = await provider.search(clean_query, limit=limit)
             self.state.playlist = results[:limit]
-            self.state.playlist_index = -1
+            self.state.playlist_index = next(
+                (
+                    index for index, item in enumerate(self.state.playlist)
+                    if self.state.current_track
+                    and item.id == self.state.current_track.id
+                    and item.provider == self.state.current_track.provider
+                ),
+                -1,
+            )
             self.state.last_error = None if results else f"No results found for '{clean_query}' on {provider.name}."
             return self.state.playlist
         except Exception as exc:
@@ -150,7 +166,10 @@ class MusicPlayerService:
         if canonical is None:
             self.state.last_error = "Track is not in the latest search results; arbitrary stream URLs are not accepted."
             return False
-        track = canonical
+        return await self._start_track(canonical)
+
+    async def _start_track(self, track: TrackInfo) -> bool:
+        """Resolve and play a track already validated from a configured provider."""
         if not track.playable:
             self.state.last_error = f"Track is unplayable: {track.reason_unplayable}"
             return False
@@ -167,8 +186,10 @@ class MusicPlayerService:
 
             previous_track = self.state.current_track
             matching_index = next(
-                (index for index, item in enumerate(self.state.playlist)
-                 if item.id == track.id and item.provider == track.provider),
+                (
+                    index for index, item in enumerate(self.state.playlist)
+                    if item.id == track.id and item.provider == track.provider
+                ),
                 -1,
             )
             self.stop()
@@ -231,8 +252,11 @@ class MusicPlayerService:
             self._enqueue_eof()
 
             if self.state.repeat and self.state.current_track:
-                await self.play_track(self.state.current_track)
-            elif self.state.queue or self.state.playlist_index + 1 < len(self.state.playlist):
+                await self._start_track(self.state.current_track)
+            elif self.state.queue or (
+                self.state.playlist_index >= 0
+                and self.state.playlist_index + 1 < len(self.state.playlist)
+            ):
                 await self.next_track()
             else:
                 self.state.is_playing = False
@@ -306,7 +330,12 @@ class MusicPlayerService:
         self.state.is_playing = False
         self.state.is_paused = False
         self.state.progress_seconds = 0.0
-        if self._playback_task and not self._playback_task.done():
+        current_task = asyncio.current_task()
+        if (
+            self._playback_task
+            and not self._playback_task.done()
+            and self._playback_task is not current_task
+        ):
             self._playback_task.cancel()
         while not self._audio_queue.empty():
             try:
@@ -325,7 +354,7 @@ class MusicPlayerService:
     async def next_track(self) -> bool:
         if self.state.queue:
             queued = self.state.queue.pop(0)
-            return await self.play_track(queued)
+            return await self._start_track(queued)
         if self.state.shuffle and self.state.playlist:
             import random
             candidates = [
@@ -334,23 +363,23 @@ class MusicPlayerService:
             ]
             if candidates:
                 index = random.choice(candidates)
-                return await self.play_track(self.state.playlist[index])
+                return await self._start_track(self.state.playlist[index])
         if not self.state.playlist:
             return False
         next_index = self.state.playlist_index + 1
         if next_index < len(self.state.playlist):
-            return await self.play_track(self.state.playlist[next_index])
+            return await self._start_track(self.state.playlist[next_index])
         return False
 
     async def previous_track(self) -> bool:
         if self.state.history:
             previous = self.state.history.pop()
-            return await self.play_track(previous)
+            return await self._start_track(previous)
         if not self.state.playlist:
             return False
         previous_index = self.state.playlist_index - 1
         if previous_index >= 0:
-            return await self.play_track(self.state.playlist[previous_index])
+            return await self._start_track(self.state.playlist[previous_index])
         return False
 
     def set_shuffle(self, enabled: bool) -> bool:
