@@ -677,18 +677,20 @@ window.playTrackIdx = async (index) => {
     await apiRequest("/api/music/play", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ track }),
+      body: JSON.stringify({ track_id: track.id, provider: track.provider }),
     });
     pollMusicState();
   } catch (error) { showToast(error.message, "error"); }
 };
 
 window.queueTrackIdx = async (index) => {
+  const track = window._lastTracks && window._lastTracks[index];
+  if (!track) return;
   try {
     await apiRequest("/api/music/queue/add", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ index }),
+      body: JSON.stringify({ track_id: track.id, provider: track.provider }),
     });
     pollMusicState();
     showToast("Added to playback queue");
