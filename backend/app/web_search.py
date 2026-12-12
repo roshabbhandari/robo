@@ -28,7 +28,7 @@ def _run_search(query: str, category: str, region: str, limit: int) -> list[dict
         if category == "news":
             raw = search.news(query, region=region, safesearch="on", max_results=limit)
         elif category == "images":
-            raw = search.images(query, region=region, safesearch="moderate", max_results=limit)
+            raw = search.images(query, region=region, safesearch="on", max_results=limit)
         elif category == "videos":
             raw = search.videos(query, region=region, safesearch="moderate", max_results=limit)
         else:
