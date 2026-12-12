@@ -36,6 +36,19 @@ class MusicPlayerService:
         self._playback_task: asyncio.Task | None = None
         self._audio_queue: asyncio.Queue[bytes | None] = asyncio.Queue(maxsize=50)
 
+    def public_state(self) -> dict[str, Any]:
+        data = self.state.model_dump()
+        for field in ("current_track",):
+            track = data.get(field)
+            if isinstance(track, dict):
+                track.pop("playback_url", None)
+        for field in ("playlist", "queue", "history"):
+            tracks = data.get(field, [])
+            for track in tracks:
+                if isinstance(track, dict):
+                    track.pop("playback_url", None)
+        return data
+
     def get_provider(self, name: str | None = None) -> MusicProvider:
         prov_name = name or self.state.active_provider
         if prov_name not in self.providers:
