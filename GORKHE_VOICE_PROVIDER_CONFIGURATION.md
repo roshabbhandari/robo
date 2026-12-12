@@ -5,7 +5,7 @@
 The voice pipeline sends recognized text and recent in-memory turns to the configured OpenAI-compatible chat-completions endpoint:
 
 ```dotenv
-AGENTROUTER_BASE_URL=https://agent-router.net/aggregate/openai/v1
+AGENTROUTER_BASE_URL=https://co.agentrouter.org/v1
 AGENTROUTER_MODEL=deepseek-v4-flash
 AGENTROUTER_API_KEY=configure-locally
 ```
