@@ -11,17 +11,21 @@ def test_search_web_normalizes_results_and_uses_worldwide_default(monkeypatch):
     web_search._cache.clear()
     calls = []
 
-    def fake_search(query, category, region, limit):
-        calls.append((query, category, region, limit))
-        return [
-            {"title": "Example", "href": "https://example.test/page", "body": "Summary"},
-            {"title": "Insecure", "href": "http://example.test/page", "body": "Not HTTPS"},
-        ]
+    class FakeDDGS:
+        def __init__(self, timeout):
+            assert timeout == 8
 
-    monkeypatch.setattr(web_search, "_run_search", fake_search)
+        def text(self, query, **kwargs):
+            calls.append((query, kwargs))
+            return [
+                {"title": "Example", "href": "https://example.test/page", "body": "Summary"},
+                {"title": "Insecure", "href": "http://example.test/page", "body": "Not HTTPS"},
+            ]
+
+    monkeypatch.setitem(sys.modules, "ddgs", SimpleNamespace(DDGS=FakeDDGS))
     result = asyncio.run(web_search.search_web("  rover AI  "))
 
-    assert calls == [("rover AI", "web", "wt-wt", 8)]
+    assert calls == [("rover AI", {"region": "wt-wt", "safesearch": "on", "max_results": 8})]
     assert result == [{
         "title": "Example",
         "url": "https://example.test/page",
@@ -29,7 +33,6 @@ def test_search_web_normalizes_results_and_uses_worldwide_default(monkeypatch):
         "source": "",
         "category": "web",
     }]
-
 
 def test_search_web_cache_avoids_repeated_provider_calls(monkeypatch):
     web_search._cache.clear()
