@@ -37,7 +37,7 @@ def _run_search(query: str, category: str, region: str, limit: int) -> list[dict
         elif category == "videos":
             raw = search.videos(query, region=region, safesearch="on", max_results=limit)
         else:
-            raw = search.text(query, region=region, safesearch="moderate", max_results=limit)
+            raw = search.text(query, region=region, safesearch="on", max_results=limit)
     except Exception as exc:
         raise WebSearchError(f"Web search failed: {type(exc).__name__}: {exc}") from exc
 
