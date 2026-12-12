@@ -1,0 +1,353 @@
+[
+  {
+    "automation_id": "39c4c9ef-ec5f-4c30-ac44-7405d7a4b527",
+    "name": "renamed",
+    "trigger": "manual",
+    "time": 1795951302.2530565,
+    "status": "skipped",
+    "reason": "disabled/cooldown/running"
+  },
+  {
+    "automation_id": "0a3f2701-5300-46ef-a315-8b62efae70dd",
+    "name": "testauto",
+    "trigger": "manual",
+    "time": 1795951324.4341176,
+    "status": "success",
+    "actions": [
+      {
+        "type": "speak",
+        "params": {
+          "message": "hi"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "b99bf2cc-8256-4f9b-afea-17812734468e",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796127465.04171,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "b99bf2cc-8256-4f9b-afea-17812734468e",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796127465.0441563,
+    "status": "success",
+    "actions": [
+      {
+        "type": "speak",
+        "params": {
+          "message": "hot"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "0f45b052-f9fb-44e9-9dce-c0d044e27c76",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796127636.7142248,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "0f45b052-f9fb-44e9-9dce-c0d044e27c76",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796127636.7162015,
+    "status": "success",
+    "actions": [
+      {
+        "type": "speak",
+        "params": {
+          "message": "hot"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "bff3392e-19d5-4328-a94f-44ddb50b5fb5",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796128079.6366434,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "bff3392e-19d5-4328-a94f-44ddb50b5fb5",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796128079.6376438,
+    "status": "success",
+    "actions": [
+      {
+        "type": "speak",
+        "params": {
+          "message": "hot"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "1240d3e4-34b8-44ea-bdbd-79dcfcd9574e",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129127.2980204,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "1240d3e4-34b8-44ea-bdbd-79dcfcd9574e",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129127.2990236,
+    "status": "partial",
+    "actions": [],
+    "errors": [
+      "Automation action 'speak' is not currently supported."
+    ]
+  },
+  {
+    "automation_id": "882aa647-fd1c-48f5-8853-445e5441db14",
+    "name": "notify",
+    "trigger": "manual",
+    "time": 1796129127.3258705,
+    "status": "success",
+    "actions": [
+      {
+        "type": "notify",
+        "params": {
+          "message": "Test notification"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "18c4ca2a-2f6d-42da-ad66-72b824e1a0b3",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129170.3979716,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "18c4ca2a-2f6d-42da-ad66-72b824e1a0b3",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129170.3989873,
+    "status": "partial",
+    "actions": [],
+    "errors": [
+      "Automation action 'speak' is not currently supported."
+    ]
+  },
+  {
+    "automation_id": "41de5889-9433-4e73-966f-901cc32f1541",
+    "name": "notify",
+    "trigger": "manual",
+    "time": 1796129170.4266615,
+    "status": "success",
+    "actions": [
+      {
+        "type": "notify",
+        "params": {
+          "message": "Test notification"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "7c5e970e-8801-4fb6-a650-c075c53f57c4",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129231.9170446,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "7c5e970e-8801-4fb6-a650-c075c53f57c4",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129231.9180467,
+    "status": "partial",
+    "actions": [],
+    "errors": [
+      "Automation action 'speak' is not currently supported."
+    ]
+  },
+  {
+    "automation_id": "1b7ff2d5-5b77-470a-ac46-2e3fa0fe96d2",
+    "name": "notify",
+    "trigger": "manual",
+    "time": 1796129231.947531,
+    "status": "success",
+    "actions": [
+      {
+        "type": "notify",
+        "params": {
+          "message": "Test notification"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "3b7a23e3-da66-4974-b9df-8ac197196a4d",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129391.3714952,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "3b7a23e3-da66-4974-b9df-8ac197196a4d",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129391.3714952,
+    "status": "partial",
+    "actions": [],
+    "errors": [
+      "Automation action 'speak' is not currently supported."
+    ]
+  },
+  {
+    "automation_id": "62608577-911a-46d3-84ae-f7a8c3576a58",
+    "name": "notify",
+    "trigger": "manual",
+    "time": 1796129391.402062,
+    "status": "success",
+    "actions": [
+      {
+        "type": "notify",
+        "params": {
+          "message": "Test notification"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "ee0fb917-f95e-4a63-a3fa-390075d21213",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129489.7353618,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "ee0fb917-f95e-4a63-a3fa-390075d21213",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129489.7365842,
+    "status": "partial",
+    "actions": [],
+    "errors": [
+      "Automation action 'speak' is not currently supported."
+    ]
+  },
+  {
+    "automation_id": "d75dfbe2-bf77-4f6a-9ea4-460092a79a9c",
+    "name": "notify",
+    "trigger": "manual",
+    "time": 1796129489.7721128,
+    "status": "success",
+    "actions": [
+      {
+        "type": "notify",
+        "params": {
+          "message": "Test notification"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "45aa9bfc-6d1c-4721-9fbd-7c02b100588b",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129508.9694128,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "45aa9bfc-6d1c-4721-9fbd-7c02b100588b",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129508.9707959,
+    "status": "partial",
+    "actions": [],
+    "errors": [
+      "Automation action 'speak' is not currently supported."
+    ]
+  },
+  {
+    "automation_id": "6cf10e19-aee1-4390-a30f-2f19d3f27075",
+    "name": "notify",
+    "trigger": "manual",
+    "time": 1796129508.9967892,
+    "status": "success",
+    "actions": [
+      {
+        "type": "notify",
+        "params": {
+          "message": "Test notification"
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "automation_id": "343b7a09-4b4d-4c1f-ac3c-8e9e23075d23",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129542.958287,
+    "status": "skipped",
+    "actions": [],
+    "errors": []
+  },
+  {
+    "automation_id": "343b7a09-4b4d-4c1f-ac3c-8e9e23075d23",
+    "name": "c",
+    "trigger": "manual",
+    "time": 1796129542.9592862,
+    "status": "partial",
+    "actions": [],
+    "errors": [
+      "Automation action 'speak' is not currently supported."
+    ]
+  },
+  {
+    "automation_id": "4632fae7-0ae9-48d1-b6b4-450262e0a28f",
+    "name": "notify",
+    "trigger": "manual",
+    "time": 1796129542.9895396,
+    "status": "success",
+    "actions": [
+      {
+        "type": "notify",
+        "params": {
+          "message": "Test notification"
+        }
+      }
+    ],
+    "errors": []
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "quiet_hours_enabled": true,
+  "quiet_start": "22:00",
+  "quiet_end": "07:00",
+  "timezone": "Asia/Kathmandu",
+  "topics": {
+    "automation": true,
+    "weather": true,
+    "mission": true,
+    "hardware": true,
+    "system": true
+  }
+}

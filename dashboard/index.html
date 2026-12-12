@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en" data-theme="cyber" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GORKHE MASTER CONTROL CENTER</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-title">GORKHE</span>
+        <span class="brand-sub">MASTER CONTROL</span>
+      </div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-section="overview">1. Overview</button>
+        <button class="nav-item" data-section="weather">Weather &amp; Local Time</button>
+        <button class="nav-item" data-section="people">2. People &amp; Voice Identity</button>
+        <button class="nav-item" data-section="voice">3. Voice Assistant</button>
+        <button class="nav-item" data-section="components">4. Component Manager</button>
+        <button class="nav-item" data-section="hardware">5. Hardware Configuration</button>
+        <button class="nav-item" data-section="calibration">6. Sensor Calibration</button>
+        <button class="nav-item" data-section="motors">7. Motor Configuration</button>
+        <button class="nav-item" data-section="camera">8. Camera Configuration</button>
+        <button class="nav-item" data-section="ai">9. AI Configuration</button>
+        <button class="nav-item" data-section="memory">10. Memory Management</button>
+        <button class="nav-item" data-section="firmware">11. Firmware Updates</button>
+        <button class="nav-item" data-section="software">12. Software Updates</button>
+        <button class="nav-item" data-section="network">13. Network Settings</button>
+        <button class="nav-item" data-section="diagnostics">14. System Diagnostics</button>
+        <button class="nav-item" data-section="backup">15. Backup &amp; Restore</button>
+        <button class="nav-item" data-section="logs">16. Logs &amp; Events</button>
+        <button class="nav-item" data-section="notifications">Notifications</button>
+        <button class="nav-item" data-section="personality">Personality</button>
+        <button class="nav-item" data-section="automation">20. Automation Studio</button>
+        <button class="nav-item" data-section="security">17. Security &amp; Admin</button>
+        <button class="nav-item" data-section="music">18. Online Music Center</button>
+        <button class="nav-item" data-section="face">19. AI Robot Face &amp; Display</button>
+      </nav>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="menu-toggle" class="btn-icon">☰</button>
+        <div class="status-pills">
+          <span id="ws-pill" class="pill">WS: Connecting...</span>
+          <span id="mode-pill" class="pill">Mode: NORMAL</span>
+          <span id="estop-pill" class="pill">E-STOP: Clear</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="theme-toggle" class="btn-secondary">Toggle Theme</button>
+          <input id="api-token-input" type="password" autocomplete="off" placeholder="LAN access token" aria-label="LAN access token">
+          <button id="api-token-connect" class="btn-secondary">Connect</button>
+          <button id="estop-btn" class="btn-danger">EMERGENCY STOP</button>
+        </div>
+      </header>
+
+      <section id="sec-overview" class="panel active">
+        <h2>System Overview</h2>
+        <div class="card" id="clock-summary">Loading configured local clock…</div>
+        <div class="card visual-state" id="visual-state" data-state="IDLE"><span class="state-orb" aria-hidden="true"></span><div><small>LIVE SYSTEM STATE</small><strong id="visual-state-title">Connecting…</strong><p id="visual-state-message">Waiting for controller status</p></div></div>
+        <div class="grid-cards" id="overview-cards"></div>
+      </section>
+
+      <section id="sec-weather" class="panel">
+        <h2>Weather &amp; Local Time</h2>
+        <div class="card" id="clock-details" role="status">Loading system clock…</div>
+        <form id="weather-form" class="card form-grid">
+          <label>Location<input id="weather-location" maxlength="120" autocomplete="off" placeholder="Kathmandu" required></label>
+          <button type="submit" class="btn-primary">Get live forecast</button>
+        </form>
+        <div id="weather-result" class="card" role="status">Weather has not been requested.</div>
+        <p class="weather-attribution">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+      </section>
+
+      <section id="sec-people" class="panel">
+        <h2>People &amp; Voice Identity</h2>
+        <form id="person-form" class="card form-grid">
+          <input name="display_name" placeholder="Display Name *" required>
+          <input name="nickname" placeholder="Preferred Nickname">
+          <select name="preferred_language">
+            <option value="English">English</option>
+            <option value="Nepali">Nepali</option>
+            <option value="Roman Nepali">Roman Nepali</option>
+          </select>
+          <input name="preferred_greeting" placeholder="Preferred Greeting">
+          <input name="role" placeholder="Optional Role / Occupation">
+          <input name="relationship" placeholder="Optional Relationship">
+          <label><input type="checkbox" name="consent_status" checked> Consent Granted</label>
+          <button type="submit" class="btn-primary">Create Profile</button>
+        </form>
+        <div id="people-list" class="card"></div>
+      </section>
+
+      <section id="sec-voice" class="panel">
+        <h2>Voice Assistant &amp; Recording</h2>
+        <div class="card">
+          <p>Two-way voice uses the robot INMP441, configured STT, AgentRouter for reasoning, and configured TTS. Uploaded microphone audio is processed in memory and is not saved.</p>
+          <button id="voice-status-refresh" class="btn-secondary">Refresh voice status</button>
+          <pre id="voice-pipeline-status" role="status">Loading voice status…</pre>
+        </div>
+        <div class="card">
+          <p>Voice sample enrollment is separate from conversations. Audio must originate from the robot microphone and is not saved permanently.</p>
+          <select id="voice-person-select"></select>
+          <button id="enroll-sample-btn" class="btn-primary">Enroll Robot Mic Sample</button>
+          <div id="voice-status"></div>
+        </div>
+      </section>
+
+      <section id="sec-components" class="panel">
+        <h2>Hardware Component Status</h2>
+        <p>Live status comes from firmware telemetry and initialization results. GPIO configuration alone is never shown as physical verification.</p>
+        <div id="components-table" class="card"></div>
+        <div class="card">
+          <p>The saved component registry is retained for compatibility. Its pin values do not configure firmware; <code>firmware/s3/include/config.h</code> is the GPIO source of truth.</p>
+          <button id="rollback-hw-btn" class="btn-secondary">Restore saved inventory snapshot only</button>
+          <div id="hw-msg" role="status"></div>
+        </div>
+      </section>
+
+      <section id="sec-hardware" class="panel">
+        <h2>Hardware Configuration Center</h2>
+        <div class="card">
+          <p>The firmware pin map is read directly from the canonical configuration header. User-proposed connections and physical verification are reported separately.</p>
+          <button id="hardware-refresh-btn" class="btn-secondary">Refresh hardware status</button>
+          <div id="hardware-summary" role="status">Loading hardware status…</div>
+          <div id="hardware-validation"></div>
+        </div>
+        <div class="card">
+          <h3>Component status and latest verified readings</h3>
+          <div id="hardware-status-table"></div>
+        </div>
+        <div class="card">
+          <h3>GPIO assignments</h3>
+          <div id="hardware-pin-map"></div>
+          <p id="hardware-unassigned"></p>
+        </div>
+        <div class="card">
+          <h3>Bus and power notes</h3>
+          <div id="hardware-bus-status"></div>
+        </div>
+      </section>
+
+      <section id="sec-calibration" class="panel"><h2>Sensor Calibration</h2><div class="card" id="cal-box">Live sensor readings appear here when connected.</div></section>
+      <section id="sec-motors" class="panel">
+        <h2>Motor Configuration</h2>
+        <div class="card">
+          <p>Motor GPIOs remain unassigned. Identify the installed driver and verify its voltage/current ratings and motor stall currents before enabling movement; no driver model is assumed.</p>
+          <label for="motor-speed">Default requested PWM: <output id="motor-speed-value">—</output>%</label>
+          <input id="motor-speed" type="range" min="1" max="70" value="35">
+          <button id="motor-speed-save" class="btn-secondary">Save default speed</button>
+          <p id="motor-speed-status" role="status">Loading motor status…</p>
+          <p>Percentage is a requested PWM duty, not measured wheel speed. Saving it does not move motors.</p>
+        </div>
+      </section>
+      <section id="sec-camera" class="panel"><h2>Camera Configuration</h2><div class="card">ESP32-CAM status &amp; stream settings.</div></section>
+
+      <section id="sec-ai" class="panel">
+        <h2>AI Configuration Center</h2>
+        <form id="ai-form" class="card form-grid">
+          <input name="provider" value="AgentRouter" placeholder="Provider">
+          <input name="api_endpoint" placeholder="API Endpoint">
+          <input name="api_key" type="password" placeholder="API Key (stored securely, never returned)">
+          <input name="model_id" placeholder="Model ID">
+          <input name="vision_model" placeholder="Vision Model">
+          <input name="assistant_name" placeholder="Assistant Name (GORKHE)">
+          <select name="language_preference">
+            <option value="Automatic">Automatic</option>
+            <option value="Nepali">Nepali</option>
+            <option value="Roman Nepali">Roman Nepali</option>
+            <option value="English">English</option>
+          </select>
+          <button type="submit" class="btn-primary">Save AI Config</button>
+          <button id="ai-models-button" type="button">Check accessible models</button>
+          <button id="ai-test-button" type="button">Test configured model</button>
+        </form>
+        <div id="ai-status" class="card"></div>
+        <pre id="ai-test-result" class="card" aria-live="polite"></pre>
+      </section>
+
+      <section id="sec-memory" class="panel">
+        <h2>Memory Studio</h2>
+        <div class="card">
+          <label><input id="memory-enabled" type="checkbox"> Enable saved-memory retrieval and automatic chat saving</label>
+          <button id="memory-settings-save" class="btn-secondary">Save memory setting</button>
+          <p>Off by default. Manual memories require explicit approval. When enabled, AI chat turns may be saved; voice audio is not saved.</p>
+          <div id="memory-box" role="status">Loading memory status…</div>
+        </div>
+        <form id="memory-form" class="card form-grid">
+          <select id="memory-type">
+            <option value="robot">Preference / robot note</option>
+            <option value="configuration">Configuration</option>
+            <option value="troubleshooting">Troubleshooting</option>
+            <option value="conversation">Conversation note</option>
+          </select>
+          <textarea id="memory-content" maxlength="8000" placeholder="Write a preference or fact to remember" required></textarea>
+          <label><input id="memory-consent" type="checkbox" required> I approve saving this memory</label>
+          <button type="submit" class="btn-primary">Save approved memory</button>
+          <button id="memory-export" type="button" class="btn-secondary">Export memories</button>
+          <label>Import JSON<input id="memory-import-file" type="file" accept="application/json"></label>
+        </form>
+        <div id="memory-list" class="card"></div>
+      </section>
+
+      <section id="sec-firmware" class="panel">
+        <h2>Firmware Update Center</h2>
+        <form id="fw-form" class="card form-grid">
+          <select name="board">
+            <option value="ESP32-S3-N16R8">ESP32-S3-N16R8</option>
+            <option value="ESP32-CAM-AI-THINKER">ESP32-CAM-AI-THINKER</option>
+          </select>
+          <input name="version" placeholder="Firmware Version (e.g. 1.1.0-s3)" required>
+          <input name="file" type="file" accept=".bin" required>
+          <button type="submit" class="btn-primary">Validate &amp; Stage Firmware</button>
+        </form>
+        <div id="fw-status" class="card"></div>
+      </section>
+
+      <section id="sec-software" class="panel"><h2>Software Updates</h2><div class="card" id="sw-info"></div></section>
+      <section id="sec-network" class="panel">
+        <h2>Network Settings</h2>
+        <div class="card">
+          <p>Setup AP: <code>GORKHE-SETUP-XXXX</code> (WPA2 password-protected).</p>
+          <p>Connect this device to the robot's setup Wi-Fi first. The password and 6-digit approval code are shown on the TFT and printed to Serial.</p>
+          <a id="open-setup-portal" class="btn-primary setup-portal-link" href="http://192.168.4.1/" target="_blank" rel="noopener noreferrer">Open Setup Portal</a>
+          <p><code>http://192.168.4.1/</code></p>
+        </div>
+      </section>
+      <section id="sec-diagnostics" class="panel"><h2>Live System Diagnostics</h2><div class="card" id="diag-box"></div></section>
+
+      <section id="sec-backup" class="panel">
+        <h2>Backup &amp; Restore</h2>
+        <div class="card">
+          <button id="create-backup-btn" class="btn-primary">Create Full Backup</button>
+          <div class="form-grid">
+            <label for="backup-select">Existing backup</label>
+            <select id="backup-select"></select>
+            <button id="download-backup-btn" type="button">Download selected</button>
+            <label><input class="restore-category" type="checkbox" value="people"> People</label>
+            <label><input class="restore-category" type="checkbox" value="hardware"> Hardware configuration</label>
+            <label><input class="restore-category" type="checkbox" value="ai_config"> AI configuration</label>
+            <label><input class="restore-category" type="checkbox" value="weather"> Weather settings</label>
+            <label><input class="restore-category" type="checkbox" value="motor_profile"> Motor profile</label>
+            <label><input class="restore-category" type="checkbox" value="notifications"> Notification settings</label>
+            <label><input class="restore-category" type="checkbox" value="personality"> Personality settings</label>
+            <label><input class="restore-category" type="checkbox" value="memory"> Conversation memory</label>
+            <label><input id="restore-confirm" type="checkbox"> I understand selected data will be overwritten</label>
+            <button id="restore-backup-btn" type="button" class="btn-danger">Restore selected categories</button>
+          </div>
+          <div id="backup-status"></div>
+        </div>
+      </section>
+
+      <section id="sec-logs" class="panel"><h2>Logs &amp; Events</h2><div class="card" id="logs-box"></div></section>
+      <section id="sec-notifications" class="panel">
+        <h2>Notification Settings</h2>
+        <form id="notification-form" class="card form-grid">
+          <label><input id="notifications-enabled" type="checkbox"> Enable notifications</label>
+          <label><input id="quiet-hours-enabled" type="checkbox"> Respect quiet hours</label>
+          <label for="quiet-start">Quiet hours start</label><input id="quiet-start" type="time" required>
+          <label for="quiet-end">Quiet hours end</label><input id="quiet-end" type="time" required>
+          <label for="notification-timezone">Timezone</label><input id="notification-timezone" value="Asia/Kathmandu" required>
+          <label><input class="notification-topic" type="checkbox" value="automation"> Automation</label>
+          <label><input class="notification-topic" type="checkbox" value="weather"> Weather</label>
+          <label><input class="notification-topic" type="checkbox" value="mission"> Mission</label>
+          <label><input class="notification-topic" type="checkbox" value="hardware"> Hardware</label>
+          <label><input class="notification-topic" type="checkbox" value="system"> System</label>
+          <button type="submit" class="btn-primary">Save notification settings</button>
+          <p id="notification-status" role="status"></p>
+        </form>
+      </section>
+      <section id="sec-personality" class="panel">
+        <h2>Personality Settings</h2>
+        <form id="personality-form" class="card form-grid">
+          <label for="personality-mode">Mode</label>
+          <select id="personality-mode">
+            <option>Friendly</option><option>Funny</option><option>Professional</option>
+            <option>Sarcastic</option><option>Playful</option><option>Silent</option>
+          </select>
+          <label><input id="roast-enabled" type="checkbox"> Enable opt-in self-roast mode</label>
+          <p>Roasts are only allowed after “roast me” while enabled. Other people are never targeted. Turn this off at any time.</p>
+          <button type="submit" class="btn-primary">Save personality</button>
+          <p id="personality-status" role="status"></p>
+        </form>
+      </section>
+      <section id="sec-security" class="panel"><h2>Security &amp; Administration</h2><div class="card">API keys are masked &amp; stored on backend only. Setup mode requires the 6-digit approval code shown on the TFT and printed to Serial.</div></section>
+
+      <section id="sec-music" class="panel">
+        <h2>Online Music &amp; Speaker Control Center</h2>
+        <div class="card">
+          <div class="form-grid">
+            <select id="music-provider-select">
+              <option value="SoundCloud">SoundCloud (Official API)</option>
+              <option value="Jamendo">Jamendo (Official API)</option>
+            </select>
+            <input id="music-search-input" placeholder="Search track, artist, or album...">
+            <button id="music-search-btn" class="btn-primary">Search Online</button>
+          </div>
+        </div>
+
+        <div class="card" id="now-playing-card">
+          <h3>Now Playing (MAX98357A I2S Speaker)</h3>
+          <div id="track-details">No track playing.</div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+            <button id="music-prev-btn">⏮ Prev</button>
+            <button id="music-playpause-btn" class="btn-primary">▶ Play / ⏸ Pause</button>
+            <button id="music-stop-btn" class="btn-danger">⏹ Stop</button>
+            <button id="music-next-btn">⏭ Next</button>
+            <label style="margin-left:14px;">Volume: <input type="range" id="music-volume" min="0" max="100" value="70"></label>
+            <label><input type="checkbox" id="music-repeat"> Repeat</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Search Results &amp; Playlist</h3>
+          <div id="music-results">No search executed.</div>
+        </div>
+      </section>
+
+      <section id="sec-face" class="panel">
+        <h2>Futuristic AI Robot Face &amp; Display Manager</h2>
+        <div class="card form-grid animation-settings">
+          <label>Theme<select id="animation-theme"><option value="cyber">Cyber Blue</option><option value="purple">Neon Purple</option><option value="emerald">Emerald AI</option><option value="arctic">Arctic White</option><option value="minimal">Minimal Dark</option></select></label>
+          <label>Motion<select id="motion-mode"><option value="full">Full motion</option><option value="reduced">Reduced motion</option><option value="off">Motion off</option></select></label>
+          <label>Animation speed<input id="motion-speed" type="range" min="0.5" max="1.5" step="0.1" value="1"></label>
+          <button id="save-animation-settings" class="btn-secondary">Save appearance settings</button>
+        </div>
+        <div class="card form-grid">
+          <div>
+            <label>Display Hardware Type:</label>
+            <select id="face-disp-type">
+              <option value="OLED">OLED (128x64 I2C)</option>
+              <option value="TFT">TFT (240x240 ST7789 SPI)</option>
+              <option value="NONE">Headless / No Display</option>
+            </select>
+          </div>
+          <div>
+            <label>Cyber Eye Shape:</label>
+            <select id="face-eye-shape">
+              <option value="Round">Round Cyber-Orb</option>
+              <option value="CyberHex">Hexagonal Matrix</option>
+              <option value="Viper">Viper Slit</option>
+              <option value="TechRect">Tech Rectangle</option>
+            </select>
+          </div>
+          <div>
+            <label>Eye Color (TFT):</label>
+            <select id="face-eye-color">
+              <option value="Cyan">Cyber Cyan</option>
+              <option value="Green">Matrix Green</option>
+              <option value="Amber">Neon Amber</option>
+              <option value="White">Pure White</option>
+              <option value="Red">Alert Red</option>
+            </select>
+          </div>
+          <div>
+            <label>Animation Speed (FPS throttle ms):</label>
+            <input type="number" id="face-anim-speed" min="15" max="100" value="40">
+          </div>
+          <button id="save-face-btn" class="btn-primary" style="margin-top:14px;">Save Face Settings</button>
+        </div>
+
+        <div class="card">
+          <h3>Live Expression Trigger &amp; Preview</h3>
+          <p>Preview only: these events change the visual preview and do not issue robot commands.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button onclick="previewExpr('IDLE')">Idle</button>
+            <button onclick="previewExpr('LISTENING')">Listening</button><button onclick="previewExpr('THINKING')">Thinking</button><button onclick="previewExpr('SPEAKING')">Speaking</button><button onclick="previewExpr('HAPPY')">Happy</button><button onclick="previewExpr('CONFUSED')">Confused</button><button onclick="previewExpr('SURPRISED')">Surprised</button><button onclick="previewExpr('SLEEPING')">Sleeping</button><button onclick="previewExpr('ERROR')">Error</button><button onclick="previewExpr('MUSIC')">Music</button><button onclick="previewExpr('SUCCESS')">Success</button>
+          </div>
+          <div id="face-msg" style="margin-top:10px;"></div>
+        </div>
+      </section>
+      <section id="sec-automation" class="panel">
+        <div class="card">
+          <h2>Automation Studio</h2>
+          <input id="auto-search" placeholder="Search">
+          <select id="auto-filter"><option value="all">All</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select>
+          <div id="auto-list"></div>
+          <h3>Templates</h3><div id="auto-templates"></div>
+          <h3>AI draft (review only)</h3>
+          <div class="form-grid">
+            <input id="auto-draft-description" placeholder="Describe a simple reminder" maxlength="500">
+            <button id="auto-draft-button" type="button">Generate notification draft</button>
+            <pre id="auto-draft-preview" aria-live="polite"></pre>
+            <button id="auto-draft-use" type="button" disabled>Load draft into editor</button>
+          </div>
+          <h3>History</h3><div id="auto-history"></div>
+          <button id="auto-refresh-history" class="btn-secondary">Refresh History</button>
+          <form id="auto-form" class="form-grid">
+            <input id="auto-name" placeholder="Name" required>
+            <textarea id="auto-trigger" placeholder='Trigger JSON, e.g. {"type":"manual"}'></textarea>
+            <textarea id="auto-actions" placeholder='Actions JSON array (supported action: notify)'></textarea>
+            <button type="submit" class="btn-primary">Create</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
+
+
+

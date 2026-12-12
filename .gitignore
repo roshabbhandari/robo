@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+data/*.db
+data/*.sqlite3
+data/chroma/
+firmware/s3/.pio/
+firmware/s3/.vscode/
+firmware/s3/include/local_setup_config.h
+firmware/cam/.pio/
+
+**/secrets.json
+**/people.sqlite3
+*.sqlite3
+*.db

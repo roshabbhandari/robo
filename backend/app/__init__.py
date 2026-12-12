@@ -1,0 +1,1 @@
+"""GORKHE ROVER FastAPI application."""

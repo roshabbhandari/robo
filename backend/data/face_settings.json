@@ -1,0 +1,12 @@
+{
+  "display_type": "TFT",
+  "eye_shape": "CyberHex",
+  "eye_color": "Cyan",
+  "eye_size": 24,
+  "eye_spacing": 16,
+  "pupil_radius": 5,
+  "animation_speed_ms": 35,
+  "glow_enabled": true,
+  "default_screen": "Face",
+  "current_expression": "IDLE"
+}
