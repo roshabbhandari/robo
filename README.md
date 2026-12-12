@@ -125,32 +125,31 @@ Important: all commands still require the ESP32-S3 to enforce the stop locally.
 
 ## AgentRouter setup
 
-Official aggregate protocol base URL:
+The current AgentRouter integration guide documents this OpenAI-compatible API
+base URL:
 
-`https://agent-router.net/aggregate/openai/v1`
+`https://co.agentrouter.org/v1`
 
-The key in `.env` is intentionally ignored by git. The supplied key returned
-HTTP 401 for both the authenticated model catalog and a real chat completion
-request using `deepseek-v4-flash`. Replace it with a valid key from the
-AgentRouter console; the official documentation describes platform keys as
-`sk-tp-*`. Rotate the key shared in chat. Then query:
+The project previously used a legacy aggregate URL. An earlier HTTP 401 from
+that old endpoint does not establish whether the API key is invalid. Keep the
+current key only in the local `.env` file (never in Git), then check the
+authenticated model catalog using the documented endpoint:
 
 ```powershell
-Invoke-RestMethod -Uri "https://agent-router.net/aggregate/openai/v1/models" `
+Invoke-RestMethod -Uri "https://co.agentrouter.org/v1/models" `
   -Headers @{ Authorization = "Bearer $env:AGENTROUTER_API_KEY" }
 ```
 
 `AGENTROUTER_MODEL` defaults to `deepseek-v4-flash` and
-`AGENTROUTER_VISION_MODEL` defaults to the optional `gpt-5.6-sol`. Both remain
-configurable in `.env`. Account access is not inferred from these defaults.
-`GET /api/ai/models` retrieves the authenticated catalog. Vision remains
-disabled until `POST /api/ai/vision/verify` confirms catalog availability and
-successfully sends a real image-input request. That verification state is
-in-memory and resets when the backend restarts.
+`AGENTROUTER_VISION_MODEL` defaults to the optional `gpt-5.6-sol`. Model
+availability depends on the resource pool attached to the API key; select only
+models returned by the authenticated catalog. `GET /api/ai/models` retrieves
+that catalog. Vision remains disabled until `POST /api/ai/vision/verify`
+confirms catalog availability and successfully sends a real image-input request.
+That verification state is in-memory and resets when the backend restarts.
 
-No claim is made that either model or any API usage is permanently free or
-unlimited. Check current provider pricing and account limits before use.
-
+No claim is made that any model or API usage is permanently free or unlimited.
+Check the account's current pricing and limits before enabling cloud requests.
 ## Memory, command interpretation, and privacy
 
 SQLite stores text memories, command records, sensor snapshots, and user feedback
