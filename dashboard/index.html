@@ -87,7 +87,7 @@
           <input name="preferred_greeting" placeholder="Preferred Greeting">
           <input name="role" placeholder="Optional Role / Occupation">
           <input name="relationship" placeholder="Optional Relationship">
-          <label><input type="checkbox" name="consent_status" checked> Consent Granted</label>
+          <label><input type="checkbox" name="consent_status"> I explicitly consent to storing a voice profile for identity recognition</label>
           <button type="submit" class="btn-primary">Create Profile</button>
         </form>
         <div id="people-list" class="card"></div>
@@ -146,7 +146,7 @@
       <section id="sec-motors" class="panel">
         <h2>Motor Configuration</h2>
         <div class="card">
-          <p>Motor GPIOs remain unassigned. Identify the installed driver and verify its voltage/current ratings and motor stall currents before enabling movement; no driver model is assumed.</p>
+          <p>The L298N driver has been identified. Motor GPIOs remain unassigned until the exact module, motor voltage and stall currents, combined load, and power wiring are verified.</p>
           <label for="motor-speed">Default requested PWM: <output id="motor-speed-value">—</output>%</label>
           <input id="motor-speed" type="range" min="1" max="70" value="35">
           <button id="motor-speed-save" class="btn-secondary">Save default speed</button>
