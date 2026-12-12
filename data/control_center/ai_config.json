@@ -1,6 +1,6 @@
 {
   "provider": "AgentRouter",
-  "api_endpoint": "https://agent-router.net/aggregate/openai/v1",
+  "api_endpoint": "https://co.agentrouter.org/v1",
   "model_id": "deepseek-v4-flash",
   "request_timeout": 30,
   "token_limit": 2048,
