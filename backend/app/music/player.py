@@ -17,7 +17,10 @@ class MusicState(BaseModel):
     current_track: TrackInfo | None = None
     playlist: list[TrackInfo] = Field(default_factory=list)
     playlist_index: int = -1
+    queue: list[TrackInfo] = Field(default_factory=list)
+    history: list[TrackInfo] = Field(default_factory=list)
     progress_seconds: float = 0.0
+    shuffle: bool = False
     active_provider: str = "SoundCloud"
     last_error: str | None = None
     dropped_audio_chunks: int = 0
@@ -45,59 +48,145 @@ class MusicPlayerService:
         elif provider_name == "Jamendo":
             self.providers["Jamendo"] = JamendoProvider(client_id)
 
-    async def search(self, query: str, provider_name: str | None = None) -> list[TrackInfo]:
-        prov = self.get_provider(provider_name)
-        self.state.active_provider = prov.name
-        if not prov.is_configured():
-            self.state.last_error = f"{prov.name} API credentials not configured."
+    async def search(
+        self,
+        query: str,
+        provider_name: str | None = None,
+        limit: int = 12,
+    ) -> list[TrackInfo]:
+        clean_query = query.strip() if isinstance(query, str) else ""
+        if not clean_query or len(clean_query) > 160:
+            raise ValueError("Music search must contain 1 to 160 characters.")
+        limit = max(1, min(int(limit), 20))
+
+        if provider_name in {None, "All"}:
+            selected = [
+                provider for provider in self.providers.values()
+                if provider.is_configured()
+            ]
+            self.state.active_provider = "All"
+            if not selected:
+                self.state.last_error = "No music provider is configured. Add a SoundCloud or Jamendo client ID."
+                self.state.playlist = []
+                self.state.playlist_index = -1
+                return []
+            responses = await asyncio.gather(
+                *(provider.search(clean_query, limit=limit) for provider in selected),
+                return_exceptions=True,
+            )
+            results: list[TrackInfo] = []
+            errors: list[str] = []
+            for provider, response in zip(selected, responses):
+                if isinstance(response, Exception):
+                    errors.append(f"{provider.name}: {type(response).__name__}")
+                else:
+                    results.extend(response)
+            self.state.playlist = results[:limit * len(selected)]
+            self.state.playlist_index = -1
+            self.state.last_error = "; ".join(errors) if errors else (
+                None if results else "No playable or available results were returned by configured providers."
+            )
+            return self.state.playlist
+
+        provider = self.get_provider(provider_name)
+        self.state.active_provider = provider.name
+        if not provider.is_configured():
+            self.state.last_error = f"{provider.name} API credentials not configured."
             self.state.playlist = []
             self.state.playlist_index = -1
             return []
         try:
-            results = await prov.search(query)
-            self.state.playlist = results
+            results = await provider.search(clean_query, limit=limit)
+            self.state.playlist = results[:limit]
             self.state.playlist_index = -1
-            if not results:
-                self.state.last_error = f"No results found for '{query}' on {prov.name}."
-            return results
+            self.state.last_error = None if results else f"No results found for '{clean_query}' on {provider.name}."
+            return self.state.playlist
         except Exception as exc:
-            self.state.last_error = f"Search error on {prov.name}: {exc}"
+            self.state.last_error = f"Search error on {provider.name}: {type(exc).__name__}: {exc}"
             self.state.playlist = []
             self.state.playlist_index = -1
             return []
 
+    def _canonical_track(self, track: TrackInfo) -> TrackInfo | None:
+        return next(
+            (
+                item for item in self.state.playlist
+                if item.id == track.id and item.provider == track.provider
+            ),
+            None,
+        )
+
+    def enqueue_track(self, track: TrackInfo) -> bool:
+        canonical = self._canonical_track(track)
+        if canonical is None:
+            self.state.last_error = "Track is not in the latest search results; search it again before queueing."
+            return False
+        if not canonical.playable:
+            self.state.last_error = f"Track is unplayable: {canonical.reason_unplayable}"
+            return False
+        if len(self.state.queue) >= 50:
+            self.state.last_error = "Playback queue is full (50 tracks maximum)."
+            return False
+        if any(item.id == canonical.id and item.provider == canonical.provider for item in self.state.queue):
+            self.state.last_error = "That track is already in the queue."
+            return False
+        self.state.queue.append(canonical)
+        self.state.last_error = None
+        return True
+
+    def remove_queued_track(self, index: int) -> bool:
+        if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < len(self.state.queue):
+            return False
+        self.state.queue.pop(index)
+        return True
+
+    def clear_queue(self) -> int:
+        count = len(self.state.queue)
+        self.state.queue.clear()
+        return count
+
     async def play_track(self, track: TrackInfo) -> bool:
+        canonical = self._canonical_track(track)
+        if canonical is None:
+            self.state.last_error = "Track is not in the latest search results; arbitrary stream URLs are not accepted."
+            return False
+        track = canonical
         if not track.playable:
             self.state.last_error = f"Track is unplayable: {track.reason_unplayable}"
             return False
 
-        prov = self.get_provider(track.provider)
+        provider = self.providers.get(track.provider)
+        if provider is None or not provider.is_configured():
+            self.state.last_error = f"{track.provider} is not configured."
+            return False
         try:
-            direct_url = await prov.resolve_playback_url(track)
-            if not direct_url:
-                self.state.last_error = f"Could not resolve direct playback URL for {track.title}"
+            direct_url = await provider.resolve_playback_url(track)
+            if not isinstance(direct_url, str) or not direct_url.startswith("https://"):
+                self.state.last_error = f"No approved HTTPS stream is available for {track.title}."
                 return False
 
-            self.stop()
+            previous_track = self.state.current_track
             matching_index = next(
-                (index for index, item in enumerate(self.state.playlist) if item.id == track.id and item.provider == track.provider),
-                None,
+                (index for index, item in enumerate(self.state.playlist)
+                 if item.id == track.id and item.provider == track.provider),
+                -1,
             )
-            if matching_index is None:
-                self.state.playlist = [track]
-                matching_index = 0
+            self.stop()
+            if previous_track and (
+                previous_track.id != track.id or previous_track.provider != track.provider
+            ):
+                self.state.history.append(previous_track)
+                self.state.history = self.state.history[-20:]
             self.state.playlist_index = matching_index
             self.state.current_track = track
             self.state.is_playing = True
             self.state.is_paused = False
             self.state.progress_seconds = 0.0
             self.state.last_error = None
-
-            # Spawn ffmpeg transcode task to stream 16-bit 16kHz mono PCM
             self._playback_task = asyncio.create_task(self._stream_audio(direct_url))
             return True
         except Exception as exc:
-            self.state.last_error = f"Playback resolution failed: {exc}"
+            self.state.last_error = f"Playback resolution failed: {type(exc).__name__}: {exc}"
             self.state.is_playing = False
             self.state.is_paused = False
             return False
@@ -143,7 +232,7 @@ class MusicPlayerService:
 
             if self.state.repeat and self.state.current_track:
                 await self.play_track(self.state.current_track)
-            elif self.state.playlist_index + 1 < len(self.state.playlist):
+            elif self.state.queue or self.state.playlist_index + 1 < len(self.state.playlist):
                 await self.next_track()
             else:
                 self.state.is_playing = False
@@ -234,19 +323,36 @@ class MusicPlayerService:
         return self.state.repeat
 
     async def next_track(self) -> bool:
+        if self.state.queue:
+            queued = self.state.queue.pop(0)
+            return await self.play_track(queued)
+        if self.state.shuffle and self.state.playlist:
+            import random
+            candidates = [
+                index for index, item in enumerate(self.state.playlist)
+                if index != self.state.playlist_index and item.playable
+            ]
+            if candidates:
+                index = random.choice(candidates)
+                return await self.play_track(self.state.playlist[index])
         if not self.state.playlist:
             return False
-        next_idx = self.state.playlist_index + 1
-        if next_idx < len(self.state.playlist):
-            self.state.playlist_index = next_idx
-            return await self.play_track(self.state.playlist[next_idx])
+        next_index = self.state.playlist_index + 1
+        if next_index < len(self.state.playlist):
+            return await self.play_track(self.state.playlist[next_index])
         return False
 
     async def previous_track(self) -> bool:
+        if self.state.history:
+            previous = self.state.history.pop()
+            return await self.play_track(previous)
         if not self.state.playlist:
             return False
-        prev_idx = self.state.playlist_index - 1
-        if prev_idx >= 0:
-            self.state.playlist_index = prev_idx
-            return await self.play_track(self.state.playlist[prev_idx])
+        previous_index = self.state.playlist_index - 1
+        if previous_index >= 0:
+            return await self.play_track(self.state.playlist[previous_index])
         return False
+
+    def set_shuffle(self, enabled: bool) -> bool:
+        self.state.shuffle = bool(enabled)
+        return self.state.shuffle
