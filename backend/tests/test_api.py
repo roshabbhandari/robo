@@ -530,3 +530,67 @@ def test_estop_reset_requires_confirmation_and_live_controller():
     assert response.status_code == 400
     disconnected = client.post("/api/emergency-stop/reset", json={"confirm": True})
     assert disconnected.status_code == 409
+
+def test_browser_search_endpoint_uses_configured_region(monkeypatch):
+    captured = {}
+
+    async def fake_search(query, *, category, region, limit):
+        captured.update(
+            query=query,
+            category=category,
+            region=region,
+            limit=limit,
+        )
+        return [{
+            "title": "GORKHE search result",
+            "url": "https://example.test/result",
+            "snippet": "Test result",
+        }]
+
+    monkeypatch.setattr("app.main.search_web", fake_search)
+    response = client.get("/api/search/web?q=GORKHE&category=news&limit=3")
+
+    assert response.status_code == 200
+    assert captured == {
+        "query": "GORKHE",
+        "category": "news",
+        "region": settings.web_search_region,
+        "limit": 3,
+    }
+    assert response.json()["results"][0]["url"] == "https://example.test/result"
+
+
+def test_device_display_endpoint_is_online_gated_and_allowlisted(monkeypatch):
+    import time
+    from collections import deque
+
+    monkeypatch.setattr(state, "controller_connected", True)
+    monkeypatch.setattr(state, "last_controller_heartbeat", time.monotonic())
+    monkeypatch.setattr(state, "telemetry", {"display_driver_ready": True})
+    monkeypatch.setattr(state, "pending_controller_commands", deque(maxlen=50))
+
+    response = client.post(
+        "/api/device/display",
+        json={"command": "screen", "value": "SENSORS"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["queued"] == {
+        "action": "DISPLAY_SCREEN",
+        "value": "SENSORS",
+        "speed": 0,
+    }
+
+    invalid = client.post(
+        "/api/device/display",
+        json={"command": "screen", "value": "FORWARD"},
+    )
+    assert invalid.status_code == 422
+
+    monkeypatch.setattr(state, "controller_connected", False)
+    disconnected = client.post(
+        "/api/device/display",
+        json={"command": "screen", "value": "STATUS"},
+    )
+    assert disconnected.status_code == 409
+
