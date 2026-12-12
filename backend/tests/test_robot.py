@@ -117,3 +117,15 @@ def test_display_commands_cannot_request_motor_or_arbitrary_actions():
     with pytest.raises(ValueError, match="Unsupported display"):
         state.queue_display_command("motor", "FORWARD")
     assert not state.pending_controller_commands
+
+
+
+def test_display_commands_stay_locked_during_emergency_stop():
+    state = RobotState(max_speed=70, command_timeout_ms=2000)
+    state.heartbeat()
+    state.telemetry["display_driver_ready"] = True
+    state.emergency_stopped = True
+
+    with pytest.raises(ValueError, match="emergency stop"):
+        state.queue_display_command("screen", "STATUS")
+    assert not state.pending_controller_commands
