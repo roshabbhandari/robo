@@ -257,8 +257,8 @@ class AutomationStore:
         if not automation.get("enabled", True) or aid in self._running:
             return False
         cooldown = automation.get("cooldown_seconds", 0)
-        last = self._last_run.get(aid, 0.0)
-        return time.monotonic() - last >= cooldown
+        last = self._last_run.get(aid)
+        return last is None or time.monotonic() - last >= cooldown
 
     def _eval_condition(self, condition: Dict[str, Any], context: Dict[str, Any]) -> bool:
         if not isinstance(condition, dict):
