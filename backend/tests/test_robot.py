@@ -83,3 +83,37 @@ def test_emergency_release_clears_only_after_controller_reports_stop():
     state.report_movement("STOP")
     assert state.emergency_stopped is False
     assert state.emergency_reset_pending is False
+
+
+
+def test_display_commands_require_connected_controller_and_ready_display():
+    state = RobotState(max_speed=70, command_timeout_ms=2000)
+
+    with pytest.raises(ValueError, match="offline"):
+        state.queue_display_command("screen", "SENSORS")
+
+    state.heartbeat()
+    state.telemetry["display_driver_ready"] = False
+    with pytest.raises(ValueError, match="not reporting a ready display"):
+        state.queue_display_command("screen", "SENSORS")
+
+    state.telemetry["display_driver_ready"] = True
+    queued = state.queue_display_command("screen", "SENSORS")
+    assert queued == {
+        "action": "DISPLAY_SCREEN",
+        "value": "SENSORS",
+        "speed": 0,
+    }
+    assert list(state.pending_controller_commands) == [queued]
+
+
+def test_display_commands_cannot_request_motor_or_arbitrary_actions():
+    state = RobotState(max_speed=70, command_timeout_ms=2000)
+    state.heartbeat()
+    state.telemetry["display_driver_ready"] = True
+
+    with pytest.raises(ValueError, match="Unsupported display"):
+        state.queue_display_command("screen", "FORWARD")
+    with pytest.raises(ValueError, match="Unsupported display"):
+        state.queue_display_command("motor", "FORWARD")
+    assert not state.pending_controller_commands
