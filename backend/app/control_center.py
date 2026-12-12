@@ -191,7 +191,7 @@ class ControlCenterStore:
                     relationship TEXT DEFAULT '',
                     communication_preferences TEXT DEFAULT '',
                     notes TEXT DEFAULT '',
-                    consent_status INTEGER NOT NULL DEFAULT 1,
+                    consent_status INTEGER NOT NULL DEFAULT 0,
                     enabled INTEGER NOT NULL DEFAULT 1,
                     created_at REAL NOT NULL
                 )
