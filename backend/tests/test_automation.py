@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from backend.app.automation import AutomationStore
+from app.automation import AutomationStore
 
 
 @pytest.fixture
