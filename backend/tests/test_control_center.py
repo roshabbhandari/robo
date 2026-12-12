@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.control_center import (
     ControlCenterStore,
+    PersonCreate,
     NotificationSettingsUpdate,
     PersonalitySettingsUpdate,
     build_control_center_router,
@@ -24,6 +25,19 @@ def _make_client(tmp_path: Path) -> TestClient:
 
 def test_people_and_voice_identity(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
+
+    # Voice identity is opt-in: profiles without explicit consent cannot enroll.
+    no_consent = client.post("/api/cc/people", json={"display_name": "No Consent"})
+    assert no_consent.status_code == 200
+    no_consent_id = no_consent.json()["person"]["id"]
+    pcm = base64.b64encode(bytes([(i * 7) % 256 for i in range(256)])).decode()
+    blocked = client.post(
+        "/api/cc/voice/enroll",
+        json={"person_id": no_consent_id, "source": "robot_inmp441", "pcm_base64": pcm},
+    )
+    assert blocked.status_code == 403
+    assert PersonCreate(display_name="Default Consent").consent_status is False
+
     res = client.post(
         "/api/cc/people",
         json={"display_name": "Resham", "preferred_language": "Nepali", "consent_status": True},
