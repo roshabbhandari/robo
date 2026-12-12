@@ -37,7 +37,7 @@ class PersonCreate(BaseModel):
     relationship: str = ""
     communication_preferences: str = ""
     notes: str = ""
-    consent_status: bool = True
+    consent_status: bool = False
     enabled: bool = True
 
 
