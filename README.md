@@ -11,9 +11,10 @@ explicitly labeled visual-only expression previews. Face settings are stored in
 The firmware no longer generates random idle glances or fabricated music
 equalizer bars; music animation needs measured speaker amplitude.
 
-Verification in this workspace copy: dashboard JavaScript syntax check passed,
-Python modules compile, 58 backend tests pass, and the ESP32-S3 PlatformIO
-build passes. Physical display and audio behavior are not verified. Face
+Current CI on `audit/rover-hardening`: dashboard JavaScript syntax check passed,
+Python modules compile, and 99 backend tests pass (1 skipped). The ESP32-S3
+PlatformIO build is tracked separately in the GitHub Actions run. Physical
+display and audio behavior are not verified. Face
 preferences are saved on the backend; firmware display sync is not implemented.
 Actual camera, sensors, motors, microphone, and speaker operation retain their
 documented hardware and provider prerequisites.
@@ -216,19 +217,20 @@ Do not activate it until camera credentials and stream behavior are configured.
 ```powershell
 cd C:\Users\rosha\Desktop\robo
 $env:PYTHONPATH="backend"
-pip install pytest httpx
+pip install -r backend\requirements-voice.txt pytest
 pytest -q backend\tests
 ```
 
 ## Test report
 
-- Passed: 58 backend tests, dashboard JavaScript syntax,
-  ESP32-S3 PlatformIO compilation
+- Passed in latest completed backend CI: 99 backend tests, 1 skipped,
+  Python compilation, and dashboard JavaScript syntax.
+- ESP32-S3 PlatformIO compilation: see the latest GitHub Actions run below.
 - Passed: local memory persistence/redaction/deduplication, Chroma vector
   persistence/lookup using test vectors (no embedding API configured),
   correction linkage, command safety, natural-language parser, mocked voice pipeline
-- Failed: authenticated AgentRouter model-catalog and chat requests (HTTP 401);
-  the model account access is not verified
+- AgentRouter account/model access: not verified against the current endpoint;
+  an earlier HTTP 401 was against the legacy endpoint.
 - Not tested: successful vision image-input request, WebSocket browser integration,
   camera firmware compilation
 - Not tested: physical sensor readings, motor/servo operation, OLED/TFT/touch,
