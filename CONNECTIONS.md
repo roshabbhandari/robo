@@ -200,7 +200,7 @@ download mode instead of starting the application.
 | Hotspot timeout | 10 minutes |
 | Stored settings | ESP32 NVS namespace `gorkhe_cfg` |
 
-The TFT setup screen appears only while setup mode is active. It shows the setup SSID, Wi-Fi password, portal URL, and approval code. Exiting setup mode or the 10-minute timeout clears the screen and restores the normal robot display.
+The TFT setup screen appears only while setup mode is active. It shows the setup SSID, Wi-Fi password, portal URL, and approval code. Entering setup mode latches the local emergency stop. Exiting setup mode or the 10-minute timeout clears the screen and restores the normal robot display, but movement remains blocked until the controller is reconnected and an explicit emergency-stop reset is confirmed from the dashboard.
 
 Portal routes include `/api/status`, `/api/auth`, `/api/config`, `/api/exit-setup`, and `/api/ota`. Wi-Fi SSID, Wi-Fi password, backend URL, and API token are persisted in NVS.
 
