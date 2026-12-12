@@ -68,23 +68,27 @@ def test_search_web_rejects_invalid_inputs(kwargs):
         asyncio.run(web_search.search_web(query, **kwargs))
 
 
-def test_run_search_enforces_strict_safesearch(monkeypatch):
+@pytest.mark.parametrize("category", ["web", "news", "images", "videos"])
+def test_run_search_enforces_strict_safesearch(monkeypatch, category):
     calls = []
 
     class FakeDDGS:
         def __init__(self, timeout):
             assert timeout == 8
 
-        def text(self, query, **kwargs):
-            calls.append((query, kwargs))
-            return [{
-                "title": "Safe result",
-                "href": "https://example.test/safe",
-                "body": "Safe summary",
-            }]
+        def __getattr__(self, method_name):
+            def fake_search(query, **kwargs):
+                calls.append((method_name, query, kwargs))
+                return [{
+                    "title": "Safe result",
+                    "href": "https://example.test/safe",
+                    "body": "Safe summary",
+                }]
+            return fake_search
 
     monkeypatch.setitem(sys.modules, "ddgs", SimpleNamespace(DDGS=FakeDDGS))
-    result = web_search._run_search("safe search", "web", "wt-wt", 5)
+    result = web_search._run_search("safe search", category, "wt-wt", 5)
 
-    assert calls[0][1]["safesearch"] == "on"
+    assert calls[0][0] == category
+    assert calls[0][2]["safesearch"] == "on"
     assert result[0]["url"] == "https://example.test/safe"
