@@ -166,6 +166,18 @@ class RobotFaceDisplayManager {
     speakerReady_ = speakerReady;
   }
 
+  void updateSensorReadings(float temperatureC, float humidityPercent,
+                            float distanceCm, bool dhtValid,
+                            bool ultrasonicValid, int leftIr, int rightIr) {
+    temperatureC_ = temperatureC;
+    humidityPercent_ = humidityPercent;
+    distanceCm_ = distanceCm;
+    dhtReadingValid_ = dhtValid;
+    ultrasonicReadingValid_ = ultrasonicValid;
+    leftIrReading_ = leftIr;
+    rightIrReading_ = rightIr;
+  }
+
   void showSetupScreen(const String& ssid, const String& password,
                        const String& approvalCode, const String& portalUrl) {
     if (!isReady_ || activeDisplayType_ != DISPLAY_TYPE_TFT || tft_ == nullptr) return;
@@ -282,27 +294,14 @@ class RobotFaceDisplayManager {
       for (int i = 0; i < 8; ++i) musicInfo_.visualizerLevels[i] = 0;
     }
 
-    // Render active screen
+    // Render the selected page using only values supplied by the device sensors.
     if (activeDisplayType_ == DISPLAY_TYPE_OLED && oled_) {
       oled_->clearDisplay();
-      if (currentScreen_ == SCREEN_FACE) {
-        renderFace();
-      } else if (currentScreen_ == SCREEN_MUSIC_PLAYER) {
-        renderOledMusic();
-      } else {
-        renderStatusScreen();
-      }
+      renderCurrentScreen(false, now);
       oled_->display();
     } else if (activeDisplayType_ == DISPLAY_TYPE_TFT && tft_) {
       tft_->fillScreen(0x0000);
-      if (currentScreen_ == SCREEN_FACE) {
-        renderFace();
-        renderTftFaceStatus(now);
-      } else if (currentScreen_ == SCREEN_MUSIC_PLAYER) {
-        renderTftMusic();
-      } else {
-        renderStatusScreen();
-      }
+      renderCurrentScreen(true, now);
     }
   }
 
@@ -321,6 +320,13 @@ class RobotFaceDisplayManager {
   bool wifiConnected_ = false;
   bool microphoneReady_ = false;
   bool speakerReady_ = false;
+  float temperatureC_ = 0.0f;
+  float humidityPercent_ = 0.0f;
+  float distanceCm_ = 0.0f;
+  bool dhtReadingValid_ = false;
+  bool ultrasonicReadingValid_ = false;
+  int leftIrReading_ = -1;
+  int rightIrReading_ = -1;
 
   RobotExpression currentExpr_ = EXPR_IDLE;
   DisplayScreen currentScreen_ = SCREEN_FACE;
@@ -550,6 +556,106 @@ class RobotFaceDisplayManager {
     gfx_->setTextColor(0xFFFF);
     gfx_->setCursor(24, displayHeight_ - 28);
     gfx_->printf("Progress: %ds | Volume: %d%%", (int)musicInfo_.progressSec, musicInfo_.volume);
+  }
+
+  void renderCurrentScreen(bool tftDisplay, unsigned long now) {
+    if (currentScreen_ == SCREEN_FACE) {
+      renderFace();
+      if (tftDisplay) renderTftFaceStatus(now);
+    } else if (currentScreen_ == SCREEN_MUSIC_PLAYER) {
+      if (tftDisplay) renderTftMusic();
+      else renderOledMusic();
+    } else if (currentScreen_ == SCREEN_STATUS) {
+      renderStatusScreen();
+    } else if (currentScreen_ == SCREEN_SENSORS) {
+      renderSensorScreen(tftDisplay);
+    } else if (currentScreen_ == SCREEN_WIFI_STATUS) {
+      renderWifiScreen(tftDisplay);
+    } else {
+      renderInfoScreen(tftDisplay);
+    }
+  }
+
+  void renderSensorScreen(bool tftDisplay) {
+    const int textSize = tftDisplay ? 2 : 1;
+    const int lineGap = tftDisplay ? 42 : 13;
+    int y = tftDisplay ? 10 : 2;
+    gfx_->setTextSize(textSize);
+    gfx_->setTextColor(faceCfg_.primaryColor);
+    gfx_->setCursor(4, y);
+    gfx_->print("SENSOR STATUS");
+    y += lineGap;
+    gfx_->setTextColor(0xFFFF);
+    gfx_->setCursor(4, y);
+    gfx_->print("Temp: ");
+    if (dhtReadingValid_) gfx_->printf("%.1f C", temperatureC_);
+    else gfx_->print("N/A");
+    y += lineGap;
+    gfx_->setCursor(4, y);
+    gfx_->print("Humidity: ");
+    if (dhtReadingValid_) gfx_->printf("%.0f %%", humidityPercent_);
+    else gfx_->print("N/A");
+    y += lineGap;
+    gfx_->setCursor(4, y);
+    gfx_->print("Distance: ");
+    if (ultrasonicReadingValid_) gfx_->printf("%.1f cm", distanceCm_);
+    else gfx_->print("N/A");
+    y += lineGap;
+    gfx_->setCursor(4, y);
+    gfx_->printf("IR L/R: %s / %s",
+                 leftIrReading_ < 0 ? "N/A" : (leftIrReading_ ? "HIGH" : "LOW"),
+                 rightIrReading_ < 0 ? "N/A" : (rightIrReading_ ? "HIGH" : "LOW"));
+  }
+
+  void renderWifiScreen(bool tftDisplay) {
+    gfx_->setTextSize(tftDisplay ? 2 : 1);
+    gfx_->setTextColor(faceCfg_.primaryColor);
+    gfx_->setCursor(4, tftDisplay ? 12 : 2);
+    gfx_->print("NETWORK STATUS");
+    gfx_->setTextColor(0xFFFF);
+    gfx_->setCursor(4, tftDisplay ? 56 : 18);
+    gfx_->printf("Wi-Fi: %s", wifiConnected_ ? "Connected" : "Offline");
+    gfx_->setCursor(4, tftDisplay ? 100 : 31);
+    gfx_->printf("Microphone: %s", microphoneReady_ ? "Ready" : "Unavailable");
+    gfx_->setCursor(4, tftDisplay ? 144 : 44);
+    gfx_->printf("Speaker: %s", speakerReady_ ? "Ready" : "Unavailable");
+  }
+
+  void renderInfoScreen(bool tftDisplay) {
+    const char* title = "GORKHE";
+    const char* detail = "Open the dashboard";
+    switch (currentScreen_) {
+      case SCREEN_WEATHER:
+        title = "WEATHER";
+        detail = "Live forecast: dashboard";
+        break;
+      case SCREEN_TIME:
+        title = "LOCAL TIME";
+        detail = "Live clock: dashboard";
+        break;
+      case SCREEN_AI_ASSISTANT:
+        title = "AI ASSISTANT";
+        detail = "Chat from dashboard";
+        break;
+      case SCREEN_NOTIFICATIONS:
+        title = "NOTIFICATIONS";
+        detail = "View events in dashboard";
+        break;
+      default:
+        title = "GORKHE";
+        detail = "Open the dashboard";
+        break;
+    }
+    gfx_->setTextSize(tftDisplay ? 2 : 1);
+    gfx_->setTextColor(faceCfg_.primaryColor);
+    gfx_->setCursor(4, tftDisplay ? 20 : 4);
+    gfx_->print(title);
+    gfx_->drawFastHLine(4, tftDisplay ? 52 : 16, displayWidth_ - 8, faceCfg_.primaryColor);
+    gfx_->setTextColor(0xFFFF);
+    gfx_->setCursor(4, tftDisplay ? 76 : 28);
+    gfx_->print(detail);
+    gfx_->setCursor(4, tftDisplay ? 120 : 42);
+    gfx_->print("No offline data is cached.");
   }
 
   void renderStatusScreen() {
