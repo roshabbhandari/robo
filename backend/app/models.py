@@ -35,6 +35,17 @@ class VisionRequest(BaseModel):
     image_base64: str = Field(min_length=1, max_length=8_000_000)
 
 
+class DeviceDisplayCommand(BaseModel):
+    command: Literal["expression", "screen"]
+    value: Literal[
+        "IDLE", "LISTENING", "THINKING", "SPEAKING", "HAPPY",
+        "CONFUSED", "SURPRISED", "SLEEPING", "ERROR", "MUSIC",
+        "SEARCHING", "SUCCESS", "ESTOP", "FACE", "MUSIC_PLAYER",
+        "STATUS", "SENSORS", "WEATHER", "TIME", "AI_ASSISTANT",
+        "WIFI_STATUS", "NOTIFICATIONS"
+    ]
+
+
 class MemoryCreate(BaseModel):
     content: str = Field(min_length=1, max_length=8000)
     memory_type: str = Field(default="conversation", max_length=32)
