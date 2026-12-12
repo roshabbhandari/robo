@@ -107,9 +107,9 @@ class AutomationStore:
                 raise ValueError(f"Condition {index} requires a valid field name.")
             if "value" not in condition:
                 raise ValueError(f"Condition {index} requires a comparison value.")
-            if operator not in _ALLOWED_CONDITION_OPERATORS:
+            if not isinstance(operator, str) or operator not in _ALLOWED_CONDITION_OPERATORS:
                 raise ValueError(f"Condition {index} uses an unsupported operator.")
-            if "logic" in condition and condition["logic"] not in {"AND", "OR"}:
+            if "logic" in condition and (not isinstance(condition["logic"], str) or condition["logic"] not in {"AND", "OR"}):
                 raise ValueError(f"Condition {index} logic must be AND or OR.")
 
             value = condition.get("value")
