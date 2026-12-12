@@ -139,7 +139,7 @@ TOOL_DEFINITIONS = [
                 "properties": {
                     "expression": {
                         "type": "string",
-                        "enum": ["IDLE", "LISTENING", "THINKING", "SPEAKING", "HAPPY", "CONFUSED", "SURPRISED", "SLEEPING", "ERROR", "MUSIC", "SEARCHING", "SUCCESS", "ESTOP"],
+                        "enum": ["IDLE", "LISTENING", "THINKING", "SPEAKING", "HAPPY", "CONFUSED", "SURPRISED", "SLEEPING", "ERROR", "MUSIC", "SEARCHING", "SUCCESS"],
                     }
                 },
                 "required": ["expression"],
