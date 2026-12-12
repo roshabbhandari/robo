@@ -166,7 +166,7 @@
       "id": "motor_driver",
       "name": "Motor Driver",
       "category": "Actuator",
-      "model": "L298N (Unconfirmed)",
+      "model": "L298N (identified; electrical ratings and wiring unverified)",
       "controller": "ESP32-S3",
       "pins": {
         "in1": -1,
