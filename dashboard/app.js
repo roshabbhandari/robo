@@ -497,6 +497,100 @@ function renderVisualState(animation, status) {
   $("#visual-state-message").textContent = message;
 }
 
+function appendAiChatMessage(role, message, details = "") {
+  const log = $("#ai-chat-log");
+  const item = document.createElement("div");
+  item.className = role === "user" ? "chat-message chat-user" : "chat-message chat-assistant";
+  const title = document.createElement("strong");
+  title.textContent = role === "user" ? "You" : "GORKHE";
+  const body = document.createElement("p");
+  body.textContent = message;
+  item.append(title, body);
+  if (details) {
+    const meta = document.createElement("small");
+    meta.textContent = details;
+    item.append(meta);
+  }
+  log.append(item);
+  log.scrollTop = log.scrollHeight;
+}
+
+$("#ai-chat-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = $("#ai-chat-input");
+  const message = input.value.trim();
+  if (!message) return;
+  appendAiChatMessage("user", message);
+  input.value = "";
+  $("#ai-chat-send").disabled = true;
+  $("#ai-chat-status").textContent = "GORKHE is thinking...";
+  try {
+    const data = await apiRequest("/api/ai/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    const details = (data.tool_calls || []).map((tool) => {
+      return tool.name + ": " + (tool.ok ? "completed" : "not completed");
+    }).join(" · ");
+    appendAiChatMessage("assistant", data.answer || "No answer returned.", details);
+    $("#ai-chat-status").textContent = details || "Answered.";
+  } catch (error) {
+    appendAiChatMessage("assistant", "I could not complete that request: " + error.message);
+    $("#ai-chat-status").textContent = error.message;
+  } finally {
+    $("#ai-chat-send").disabled = false;
+  }
+});
+
+async function runBrowserSearch() {
+  const query = $("#web-search-query").value.trim();
+  const category = $("#web-search-category").value;
+  if (!query) return;
+  $("#web-search-status").textContent = "Searching...";
+  $("#web-search-results").textContent = "Searching the web...";
+  try {
+    const data = await apiRequest(
+      "/api/search/web?q=" + encodeURIComponent(query) +
+      "&category=" + encodeURIComponent(category) + "&limit=8"
+    );
+    const results = data.results || [];
+    if (!results.length) {
+      $("#web-search-results").textContent = "No results were returned.";
+      $("#web-search-status").textContent = "No results.";
+      return;
+    }
+    $("#web-search-results").innerHTML = results.map((item) => {
+      const target = safeHttpUrl(item.url);
+      const imageUrl = safeHttpUrl(item.thumbnail_url || item.image_url);
+      const image = imageUrl
+        ? '<img src="' + escapeHtml(imageUrl) + '" alt="" loading="lazy">'
+        : "";
+      const title = escapeHtml(item.title);
+      const snippet = escapeHtml(item.snippet);
+      const source = escapeHtml(item.source || "");
+      const date = escapeHtml(item.published_at || "");
+      return '<article class="search-result">' + image +
+        '<div><a href="' + escapeHtml(target) +
+        '" target="_blank" rel="noopener noreferrer">' + title + '</a>' +
+        '<p>' + snippet + '</p><small>' + source +
+        (date ? ' · ' + date : '') + '</small></div></article>';
+    }).join("");
+    $("#web-search-status").textContent = results.length + " results · " + category;
+  } catch (error) {
+    $("#web-search-results").textContent = error.message;
+    $("#web-search-status").textContent = "Search failed.";
+  }
+}
+
+$("#web-search-btn")?.addEventListener("click", runBrowserSearch);
+$("#web-search-query")?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    runBrowserSearch();
+  }
+});
+
 async function pollMusicState() {
   try {
     const res = await fetch("/api/music/state");
