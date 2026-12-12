@@ -90,7 +90,7 @@ static bool moveServoOnCommand(int degrees) {
   if (!servoConfigured()) return false;
   if (!servoDriverReady) {
     scannerServo.setPeriodHertz(50);
-    if (scannerServo.attach(SERVO_PIN) < 0) {
+    if (scannerServo.attach(SERVO_PIN) <= 0) {
       Serial.println("Servo driver could not attach after an explicit servo command.");
       return false;
     }
