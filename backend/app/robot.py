@@ -125,6 +125,9 @@ class RobotState:
             "FACE", "MUSIC_PLAYER", "STATUS", "SENSORS", "WEATHER",
             "TIME", "AI_ASSISTANT", "WIFI_STATUS", "NOTIFICATIONS",
         }
+        if self.emergency_stopped:
+            raise ValueError("Display changes are locked while the emergency stop is active.")
+
         if command == "expression":
             if value not in expressions:
                 raise ValueError("Unsupported display expression.")
