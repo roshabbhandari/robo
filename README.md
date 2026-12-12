@@ -12,7 +12,7 @@ The firmware no longer generates random idle glances or fabricated music
 equalizer bars; music animation needs measured speaker amplitude.
 
 Current CI on `audit/rover-hardening`: dashboard JavaScript syntax check passed,
-Python modules compile, and 99 backend tests pass (1 skipped). The ESP32-S3
+Python modules compile, and 102 backend tests pass (1 skipped). The ESP32-S3
 PlatformIO build is tracked separately in the GitHub Actions run. Physical
 display and audio behavior are not verified. Face
 preferences are saved on the backend; firmware display sync is not implemented.
@@ -223,7 +223,7 @@ pytest -q backend\tests
 
 ## Test report
 
-- Passed in latest completed backend CI: 99 backend tests, 1 skipped,
+- Passed in latest completed backend CI: 102 backend tests, 1 skipped,
   Python compilation, and dashboard JavaScript syntax.
 - ESP32-S3 PlatformIO compilation: see the latest GitHub Actions run below.
 - Passed: local memory persistence/redaction/deduplication, Chroma vector
