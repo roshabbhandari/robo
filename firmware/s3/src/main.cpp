@@ -467,7 +467,8 @@ void setup() {
 }
 
 static void onEnterSetupMode() {
-  stopMotors();
+  emergencyStopNow();
+  Serial.println("Safety stop latched while entering setup mode; explicit reset required after exit.");
   robotFace.showSetupScreen(setupPortal.apSsid(), setupPortal.apPassword(),
                             setupPortal.approvalCode(),
                             String("http://") + setupPortal.apIp() + "/");
