@@ -496,7 +496,7 @@ def test_ai_weather_question_uses_real_weather_route_without_provider(monkeypatc
     assert "precipitation probability 15%" in response.json()["answer"]
 
 
-def test_ai_chat_uses_bounded_read_only_tool_registry(monkeypatch):
+def test_ai_chat_uses_bounded_safe_tool_registry(monkeypatch):
     captured = {}
 
     async def fake_completion(configured_settings, messages, **kwargs):
@@ -514,6 +514,13 @@ def test_ai_chat_uses_bounded_read_only_tool_registry(monkeypatch):
         "get_hardware_status",
         "get_system_diagnostics",
         "get_music_status",
+        "search_web",
+        "search_music",
+        "play_music_result",
+        "queue_music_result",
+        "control_music",
+        "set_display_expression",
+        "set_display_screen",
     }
     assert "Backend clock:" in captured["messages"][0]["content"]
 
