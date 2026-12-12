@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     )
 
     agentrouter_api_key: str = ""
-    agentrouter_base_url: str = "https://agent-router.net/aggregate/openai/v1"
+    agentrouter_base_url: str = "https://co.agentrouter.org/v1"
     agentrouter_model: str = "deepseek-v4-flash"
     agentrouter_vision_model: str = "gpt-5.6-sol"
     memory_db_path: str = "data/gorkhe.sqlite3"
