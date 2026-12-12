@@ -81,7 +81,7 @@ async def search_web(
     query: str,
     *,
     category: str = "web",
-    region: str = "np-en",
+    region: str = "wt-wt",
     limit: int = 8,
 ) -> list[dict[str, Any]]:
     clean_query = query.strip() if isinstance(query, str) else ""
