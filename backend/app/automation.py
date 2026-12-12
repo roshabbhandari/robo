@@ -105,6 +105,8 @@ class AutomationStore:
             operator = condition.get("op", "==")
             if not isinstance(field, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", field):
                 raise ValueError(f"Condition {index} requires a valid field name.")
+            if "value" not in condition:
+                raise ValueError(f"Condition {index} requires a comparison value.")
             if operator not in _ALLOWED_CONDITION_OPERATORS:
                 raise ValueError(f"Condition {index} uses an unsupported operator.")
             if "logic" in condition and condition["logic"] not in {"AND", "OR"}:
@@ -328,6 +330,7 @@ class AutomationStore:
         status = "success"
         errors = []
         performed = []
+        action_attempted = False
         try:
             if not self.eval_conditions(automation.get("conditions", []), context):
                 status = "skipped"
@@ -336,6 +339,7 @@ class AutomationStore:
                 errors.append("Automation has no actions configured.")
             else:
                 for action in automation.get("actions", []):
+                    action_attempted = True
                     try:
                         self._run_action(action, context, state, broadcast)
                         performed.append(action)
@@ -344,7 +348,8 @@ class AutomationStore:
                         status = "partial"
         finally:
             self._running.discard(aid)
-            self._last_run[aid] = time.monotonic()
+            if action_attempted:
+                self._last_run[aid] = time.monotonic()
 
         entry = {
             "automation_id": aid,
