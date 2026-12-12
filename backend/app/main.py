@@ -451,10 +451,10 @@ def _assistant_tool_handlers():
         category = arguments.get("category", "web")
         if not isinstance(query, str):
             raise ValueError("A text search query is required.")
-        if category not in {"web", "news"}:
-            raise ValueError("Search category must be web or news.")
+        if category not in {"web", "news", "images", "videos"}:
+            raise ValueError("Unsupported search category.")
         try:
-            results = await search_web(query, category=category, region="us-en", limit=5)
+            results = await search_web(query, category=category, region=settings.web_search_region, limit=5)
         except (WebSearchError, ValueError) as exc:
             return {"ok": False, "error": str(exc)}
         return {"query": query, "category": category, "results": results}
@@ -1183,11 +1183,11 @@ async def current_time():
 async def browser_web_search(
     q: str,
     category: str = "web",
-    region: str = "us-en",
+    region: str | None = None,
     limit: int = 8,
 ):
     try:
-        results = await search_web(q, category=category, region=region, limit=limit)
+        results = await search_web(q, category=category, region=region or settings.web_search_region, limit=limit)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except WebSearchError as exc:
