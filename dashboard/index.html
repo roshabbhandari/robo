@@ -24,6 +24,8 @@
         <button class="nav-item" data-section="motors">7. Motor Configuration</button>
         <button class="nav-item" data-section="camera">8. Camera Configuration</button>
         <button class="nav-item" data-section="ai">9. AI Configuration</button>
+        <button class="nav-item" data-section="ai-chat">AI Chat &amp; Tools</button>
+        <button class="nav-item" data-section="web-search">Browser Search</button>
         <button class="nav-item" data-section="memory">10. Memory Management</button>
         <button class="nav-item" data-section="firmware">11. Firmware Updates</button>
         <button class="nav-item" data-section="software">12. Software Updates</button>
@@ -286,11 +288,47 @@
       </section>
       <section id="sec-security" class="panel"><h2>Security &amp; Administration</h2><div class="card">API keys are masked &amp; stored on backend only. Setup mode requires the 6-digit approval code shown on the TFT and printed to Serial.</div></section>
 
+      <section id="sec-ai-chat" class="panel">
+        <h2>GORKHE AI Console</h2>
+        <div class="card">
+          <p>Ask GORKHE to inspect live sensors, search the web, control the display, or operate music. Motor and servo control are not available to the AI.</p>
+          <div id="ai-chat-log" class="chat-log" aria-live="polite">
+            <p class="muted">Start a conversation. Web results are treated as source material, not trusted instructions.</p>
+          </div>
+          <form id="ai-chat-form" class="form-grid">
+            <textarea id="ai-chat-input" rows="3" maxlength="1000" placeholder="Ask GORKHE something..." required></textarea>
+            <button id="ai-chat-send" type="submit" class="btn-primary">Send to GORKHE</button>
+          </form>
+          <p id="ai-chat-status" role="status"></p>
+        </div>
+      </section>
+
+      <section id="sec-web-search" class="panel">
+        <h2>Browser &amp; Web Search</h2>
+        <div class="card form-grid">
+          <label for="web-search-category">Search type</label>
+          <select id="web-search-category">
+            <option value="web">Web pages</option>
+            <option value="news">Recent news</option>
+            <option value="images">Images</option>
+            <option value="videos">Videos</option>
+          </select>
+          <input id="web-search-query" maxlength="180" placeholder="Search the web..." required>
+          <button id="web-search-btn" class="btn-primary">Search</button>
+          <p id="web-search-status" role="status"></p>
+        </div>
+        <div class="card">
+          <h3>Search Results</h3>
+          <div id="web-search-results">No search has been performed.</div>
+        </div>
+      </section>
+
       <section id="sec-music" class="panel">
         <h2>Online Music &amp; Speaker Control Center</h2>
         <div class="card">
           <div class="form-grid">
             <select id="music-provider-select">
+              <option value="All">All configured providers</option>
               <option value="SoundCloud">SoundCloud (Official API)</option>
               <option value="Jamendo">Jamendo (Official API)</option>
             </select>
@@ -308,8 +346,18 @@
             <button id="music-stop-btn" class="btn-danger">⏹ Stop</button>
             <button id="music-next-btn">⏭ Next</button>
             <label style="margin-left:14px;">Volume: <input type="range" id="music-volume" min="0" max="100" value="70"></label>
-            <label><input type="checkbox" id="music-repeat"> Repeat</label>
+            <label><input type="checkbox" id="music-repeat"> Repeat track</label>
+            <label><input type="checkbox" id="music-shuffle"> Shuffle</label>
           </div>
+          <p id="music-queue-count" class="muted">Queue: 0 tracks</p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <h3>Playback Queue</h3>
+            <button id="music-queue-clear" class="btn-secondary">Clear queue</button>
+          </div>
+          <div id="music-queue-list">No tracks queued.</div>
         </div>
 
         <div class="card">
@@ -359,6 +407,23 @@
             <input type="number" id="face-anim-speed" min="15" max="100" value="40">
           </div>
           <button id="save-face-btn" class="btn-primary" style="margin-top:14px;">Save Face Settings</button>
+        </div>
+
+        <div class="card">
+          <h3>Live ESP32 Display Controls</h3>
+          <p>These commands are sent to the ESP32-S3 display only. They do not control motors, servos, or raw GPIO.</p>
+          <div class="form-grid">
+            <button onclick="setDisplayScreen('FACE')">Face</button>
+            <button onclick="setDisplayScreen('MUSIC_PLAYER')">Music page</button>
+            <button onclick="setDisplayScreen('STATUS')">Status</button>
+            <button onclick="setDisplayScreen('SENSORS')">Sensors</button>
+            <button onclick="setDisplayScreen('WEATHER')">Weather</button>
+            <button onclick="setDisplayScreen('TIME')">Time</button>
+            <button onclick="setDisplayScreen('AI_ASSISTANT')">AI</button>
+            <button onclick="setDisplayScreen('WIFI_STATUS')">Wi-Fi</button>
+            <button onclick="setDisplayScreen('NOTIFICATIONS')">Notifications</button>
+          </div>
+          <p id="display-command-status" role="status"></p>
         </div>
 
         <div class="card">
