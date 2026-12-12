@@ -24,9 +24,9 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
-      - name: Install backend and test dependencies
-        run: python -m pip install -r backend/requirements.txt pytest
+          cache-dependency-path: backend/requirements-voice.txt
+      - name: Install backend, voice, and test dependencies
+        run: python -m pip install -r backend/requirements-voice.txt pytest
       - name: Compile Python source
         run: python -m compileall -q backend/app
       - name: Run backend tests
