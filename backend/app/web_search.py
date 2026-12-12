@@ -26,7 +26,7 @@ def _run_search(query: str, category: str, region: str, limit: int) -> list[dict
     try:
         search = DDGS(timeout=8)
         if category == "news":
-            raw = search.news(query, region=region, safesearch="moderate", max_results=limit)
+            raw = search.news(query, region=region, safesearch="on", max_results=limit)
         elif category == "images":
             raw = search.images(query, region=region, safesearch="moderate", max_results=limit)
         elif category == "videos":
@@ -81,15 +81,15 @@ async def search_web(
     query: str,
     *,
     category: str = "web",
-    region: str = "us-en",
+    region: str = "np-en",
     limit: int = 8,
 ) -> list[dict[str, Any]]:
     clean_query = query.strip() if isinstance(query, str) else ""
     if not clean_query or len(clean_query) > 180:
         raise ValueError("Search query must contain 1 to 180 characters.")
-    if category not in _ALLOWED_CATEGORIES:
+    if not isinstance(category, str) or category not in _ALLOWED_CATEGORIES:
         raise ValueError("Search category must be web, news, images, or videos.")
-    if not isinstance(region, str) or not re.fullmatch(r"[a-z]{2}-[a-z]{2}", region):
+    if not isinstance(region, str) or not re.fullmatch(r"(?:[a-z]{2}-[a-z]{2}|wt-wt)", region):
         raise ValueError("Search region must use a format such as us-en.")
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 10:
         raise ValueError("Search result limit must be between 1 and 10.")
@@ -113,6 +113,11 @@ async def search_web(
         ]
         for cache_key in expired:
             _cache.pop(cache_key, None)
+    async with _cache_lock:
+        if len(_cache) > 250:
+            oldest = sorted(_cache, key=lambda item: _cache[item][0])[: len(_cache) - 200]
+            for cache_key in oldest:
+                _cache.pop(cache_key, None)
     return [dict(item) for item in results]
 
 
