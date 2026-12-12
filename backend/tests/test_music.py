@@ -109,3 +109,82 @@ def test_music_api_endpoints():
     data = r_ast.json()
     assert data["intent"]["intent"] == "music"
     assert "संगीत रोकियो" in data["message"]
+
+
+
+def test_music_search_all_providers_and_queue_survives_a_new_search():
+    import asyncio
+
+    class FakeProvider:
+        def __init__(self, provider_name):
+            self._name = provider_name
+
+        @property
+        def name(self):
+            return self._name
+
+        def is_configured(self):
+            return True
+
+        async def search(self, query, limit=10):
+            return [
+                TrackInfo(
+                    id=self._name + "-" + query,
+                    title=query,
+                    artist=self._name + " artist",
+                    provider=self._name,
+                    playback_url="https://api.example.test/stream",
+                )
+            ]
+
+        async def resolve_playback_url(self, track):
+            return "https://audio.example.test/stream"
+
+    async def run():
+        player = MusicPlayerService()
+        player.providers = {
+            "SoundCloud": FakeProvider("SoundCloud"),
+            "Jamendo": FakeProvider("Jamendo"),
+        }
+        results = await player.search("first song", provider_name="All")
+        assert {track.provider for track in results} == {"SoundCloud", "Jamendo"}
+        queued = results[0]
+        assert player.enqueue_track(queued) is True
+
+        await player.search("second song", provider_name="All")
+        started = []
+
+        async def fake_start(track):
+            started.append(track)
+            return True
+
+        player._start_track = fake_start
+        assert await player.next_track() is True
+        assert started == [queued]
+        assert player.state.queue == []
+
+    asyncio.run(run())
+
+
+def test_music_rejects_client_supplied_arbitrary_stream_urls():
+    import asyncio
+
+    async def run():
+        player = MusicPlayerService()
+        track = TrackInfo(
+            id="external",
+            title="External",
+            artist="Unknown",
+            provider="SoundCloud",
+            playback_url="https://attacker.example.test/audio",
+        )
+        assert await player.play_track(track) is False
+        assert "latest search results" in (player.state.last_error or "")
+
+    asyncio.run(run())
+
+
+def test_music_player_stop_is_safe_without_running_event_loop():
+    player = MusicPlayerService()
+    player.stop()
+    assert player.state.is_playing is False
