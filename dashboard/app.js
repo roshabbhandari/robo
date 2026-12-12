@@ -110,9 +110,26 @@ $("#estop-btn").addEventListener("click", async () => {
 
 window.previewExpr = async (expression) => {
   try {
-    const data = await apiRequest(`/api/face/expression/${expression}`, { method: "POST" });
-    $("#face-msg").innerText = `Preview state: ${data.expression} (visual preview only)`;
-  } catch (error) { $("#face-msg").innerText = error.message; }
+    await apiRequest("/api/device/display", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ command: "expression", value: expression }),
+    });
+    $("#face-msg").textContent = "Queued " + expression + " to the ESP32-S3 display.";
+  } catch (error) { $("#face-msg").textContent = error.message; }
+};
+
+window.setDisplayScreen = async (screen) => {
+  try {
+    await apiRequest("/api/device/display", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ command: "screen", value: screen }),
+    });
+    $("#display-command-status").textContent = "Queued display page: " + screen;
+  } catch (error) {
+    $("#display-command-status").textContent = error.message;
+  }
 };
 
 async function loadPeople() {
