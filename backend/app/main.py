@@ -725,6 +725,21 @@ async def pending_controller_commands():
     return {"commands": commands}
 
 
+@app.post("/api/device/display")
+async def device_display_command(request: DeviceDisplayCommand):
+    try:
+        queued = state.queue_display_command(request.command, request.value)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    await broadcast({"type": "status", "data": snapshot()})
+    return {
+        "ok": True,
+        "queued": queued,
+        "device": "ESP32-S3",
+        "note": "Only a fixed display expression or page was queued. No motor, servo, or raw GPIO action is exposed.",
+    }
+
+
 @app.post("/api/ai/chat")
 async def ai_chat(payload: dict):
     message = str(payload.get("message", "")).strip()
@@ -1162,6 +1177,28 @@ async def current_time():
         return local_time_report(settings.timezone_name)
     except ValueError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/search/web")
+async def browser_web_search(
+    q: str,
+    category: str = "web",
+    region: str = "us-en",
+    limit: int = 8,
+):
+    try:
+        results = await search_web(q, category=category, region=region, limit=limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except WebSearchError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {
+        "query": q,
+        "category": category,
+        "region": region,
+        "count": len(results),
+        "results": results,
+    }
 
 
 @app.post("/api/voice/audio")
